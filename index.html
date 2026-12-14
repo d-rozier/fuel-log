@@ -34,54 +34,6 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 </style></head><body>
 
 <style>
-.hero{background:var(--grad);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 24px}
-.top{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
-.top h1{font-size:28px;font-weight:800}
-.nav{display:flex;align-items:center;gap:4px}
-.nav button{background:rgba(255,255,255,.18);color:#fff;min-width:44px;padding:0 12px}
-.nav span{font-weight:600;min-width:96px;text-align:center}
-.ringrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin-top:18px}
-.ring{position:relative;max-width:230px;width:100%;justify-self:center}
-.ring svg{display:block;width:100%;height:auto;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:11}
-#arc{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .5s}
-.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ring b{font:800 clamp(34px,10vw,50px)/1 Outfit,sans-serif}
-.ring small{font-size:14px;opacity:.9}
-.macros{display:grid;gap:14px}
-.m .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
-.m .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:5px}
-.m .bar i{display:block;height:100%;background:#fff;border-radius:6px;transition:width .5s}
-.sum{display:flex;gap:6px 18px;margin-top:16px;font-size:14px;flex-wrap:wrap;opacity:.95}
-@media(max-width:430px){.ringrow{grid-template-columns:1fr}.ring{max-width:200px}}
-</style>
-<header class="hero"><div class="wrap">
-  <div class="top"><h1>Eat Bitch</h1>
-    <div class="nav"><button id="prev" aria-label="Previous day">‹</button><span id="dlabel">Today</span><button id="next" aria-label="Next day">›</button></div>
-  </div>
-  <div class="ringrow">
-    <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" stroke="rgba(255,255,255,.25)"/><circle id="arc" cx="60" cy="60" r="52"/></svg>
-      <div class="mid"><b id="left">2,200</b><small id="leftl">kcal left</small></div></div>
-    <div class="macros" id="macros"></div>
-  </div>
-  <div class="sum"><span>Eaten <b id="eaten">0</b> kcal</span><span>Goal <b id="goal">2,200</b> kcal</span></div>
-</div></header>
-
-<style>
-.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-.acts button{min-height:56px}
-#status{color:var(--mute);font-size:14px;margin:8px 0 0;min-height:1.5em}
-.recents{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
-.chip{flex:none;min-height:40px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}
-.chip b{color:var(--acc);margin-inline-end:4px}
-</style>
-<section class="wrap">
-  <div class="acts"><button class="pri" id="bSnap">Photo of food</button><button class="pri" id="bScan">Scan barcode</button><button id="bSearch">Search food</button><button id="bManual">Manual entry</button></div>
-  <p id="status" role="status"></p>
-  <div id="recWrap" hidden><h2 class="sec" style="margin-top:8px;font-size:18px">Quick add</h2><div class="recents" id="recents"></div></div>
-</section>
-
-<style>
 .meal{border-top:1px solid var(--line);padding:12px 0}
 .mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .mh h3{font-size:19px}.mh span{color:var(--mute);font-weight:600;font-size:14px}
@@ -93,8 +45,6 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 .p{color:var(--p)}.c{color:var(--c)}.f{color:var(--f)}
 .empty{color:var(--mute);font-size:14px;margin:0}
 </style>
-<section class="wrap"><h2 class="sec">Log</h2><div id="log"></div></section>
-
 <style>
 .nut{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .nut b{text-align:end;font-weight:600}
@@ -103,11 +53,6 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 .nb i.full{background:var(--ok)}.nb i.over{background:var(--warn)}
 .ngrp{font-size:13px;color:var(--mute);font-weight:600;margin:12px 0 2px}
 </style>
-<section class="wrap"><h2 class="sec">Vitamins &amp; minerals</h2>
-  <p class="note" id="nutNote"></p>
-  <div id="nuts"></div>
-</section>
-
 <style>
 .plan{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -121,7 +66,94 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 .wlist{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
 @media(max-width:430px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<section class="wrap"><h2 class="sec">Goal weight</h2>
+<style>
+.wr{display:grid;grid-template-columns:3em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.wr b{text-align:end}
+.wb{position:relative;height:14px;background:var(--card);border-radius:7px}
+.wb i{display:block;height:100%;background:var(--acc);border-radius:7px}
+.wb i.over{background:var(--c)}
+.wb s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
+</style>
+<style>
+.goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:430px){.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.foot{color:var(--mute);font-size:13px;margin:28px 0 36px}
+.foot a{color:inherit}
+</style>
+<style>
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.tab[hidden]{display:none}
+.top{padding:calc(18px + env(safe-area-inset-top)) 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{font-size:30px;font-weight:800}
+.dsub{color:var(--mute);font-size:13px;font-weight:500}
+.nav{display:flex;gap:6px}
+.nav button{min-width:44px;padding:0;background:var(--card2);font-size:18px}
+.calcard{background:var(--grad);border-radius:20px;padding:18px;color:#fff;display:grid;gap:10px}
+.calrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.calrow b{font:800 46px/1 Outfit,sans-serif}
+.calrow small{font-size:13px;opacity:.92}
+.calbar{height:12px;border-radius:7px;background:rgba(255,255,255,.25);overflow:hidden}
+.calbar i{display:block;height:100%;background:#fff;border-radius:7px;transition:width .5s}
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.rc{background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.rc .rw{position:relative;width:68px;height:68px}
+.rc svg{display:block;transform:rotate(-90deg)}
+.rc svg circle{fill:none;stroke-width:7}
+.rc .rw b{position:absolute;inset:0;display:grid;place-content:center;font-size:16px}
+.rc span{font-size:13px;font-weight:600}.rc small{font-size:12px;color:var(--mute)}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;display:grid;gap:8px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ch h2{font-size:18px}
+.link{background:none;padding:0 4px;min-height:32px;color:var(--acc);font-size:14px}
+.card .meal{padding:8px 0}
+.card .meal:first-child{border-top:0}
+.mini{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px}
+.mini b{text-align:end;color:var(--mute);font-weight:500;font-size:13px}
+#status{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;max-width:calc(100% - 32px);margin:0;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#status:empty{display:none}
+.recents{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}
+.chip b{color:var(--acc);margin-inline-end:4px}
+h1.tt{font-size:30px;font-weight:800;padding:calc(18px + env(safe-area-inset-top)) 0 4px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#12121c;border-top:1px solid var(--line);padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+.tabbar .in{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
+.tabbar button{background:none;border-radius:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);min-height:50px}
+.tabbar button[aria-current=page]{color:var(--acc)}
+.tabbar .plus{justify-self:center;margin-top:-26px;width:62px;height:62px;min-height:62px;border-radius:31px;background:var(--grad);color:#fff;padding:0;justify-content:center;box-shadow:0 6px 20px rgba(109,93,252,.45)}
+#addMenu{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:8;display:flex;align-items:flex-end;justify-content:center}
+#addMenu[hidden]{display:none}
+#addMenu .panel2{background:var(--bg);border-top:1px solid var(--line);width:100%;max-width:680px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px}
+#addMenu .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#addMenu .opts button{min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+</style>
+
+<main class="wrap">
+<section class="tab" id="tab-today">
+  <div class="top">
+    <div><div class="dsub" id="dsub">Today</div><h1>Eat Bitch</h1></div>
+    <div class="nav"><button id="prev" aria-label="Previous day">‹</button><button id="next" aria-label="Next day">›</button></div>
+  </div>
+  <div class="calcard">
+    <div class="calrow"><div><small id="leftl">Calories left</small><br><b id="left">2,200</b></div><small style="text-align:end"><span id="eaten">0</span> eaten<br>of <span id="goal">2,200</span></small></div>
+    <div class="calbar"><i id="calfill" style="width:0"></i></div>
+  </div>
+  <div class="rings" id="macros"></div>
+  <p id="status" role="status"></p>
+  <div class="card"><div class="ch"><h2>Vitamins &amp; minerals</h2><button class="link" data-go="nutrients">See all</button></div><div id="nutMini"></div></div>
+  <div class="card" id="recWrap" hidden><div class="ch"><h2>Quick add</h2></div><div class="recents" id="recents"></div></div>
+  <div class="card"><div class="ch"><h2 id="dayTitle">Today's meals</h2><small class="dsub" id="dayKcal"></small></div><div id="log"></div></div>
+</section>
+
+<section class="tab" id="tab-nutrients" hidden>
+  <h1 class="tt">Nutrients</h1>
+  <p class="note" id="nutNote"></p>
+  <div id="nuts"></div>
+  <h2 class="sec">Last 7 days</h2><div id="week"></div><p class="note" id="avg"></p>
+</section>
+
+<section class="tab" id="tab-progress" hidden>
+  <h1 class="tt">Progress</h1>
+  <h2 class="sec" style="margin-top:10px">Goal weight</h2>
   <div class="plan">
     <div class="g3">
       <label>Sex<select id="pSex"><option value="m">Male</option><option value="f">Female</option></select></label>
@@ -143,23 +175,9 @@ h2.sec{font-size:22px;margin:26px 0 10px}
   <div class="wlist" id="wList"></div>
 </section>
 
-<style>
-.wr{display:grid;grid-template-columns:3em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
-.wr b{text-align:end}
-.wb{position:relative;height:14px;background:var(--card);border-radius:7px}
-.wb i{display:block;height:100%;background:var(--acc);border-radius:7px}
-.wb i.over{background:var(--c)}
-.wb s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
-</style>
-<section class="wrap"><h2 class="sec">Last 7 days</h2><div id="week"></div><p class="note" id="avg"></p></section>
-
-<style>
-.goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(max-width:430px){.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.foot{color:var(--mute);font-size:13px;margin:28px 0 36px}
-.foot a{color:inherit}
-</style>
-<section class="wrap"><h2 class="sec">Daily goals</h2>
+<section class="tab" id="tab-settings" hidden>
+  <h1 class="tt">Settings</h1>
+  <h2 class="sec" style="margin-top:10px">Daily goals</h2>
   <form id="gform" class="goals">
     <label>Calories<input id="gcal" type="number" inputmode="numeric" min="0"></label>
     <label>Protein g<input id="gp" type="number" inputmode="numeric" min="0"></label>
@@ -167,8 +185,7 @@ h2.sec{font-size:22px;margin:26px 0 10px}
     <label>Fat g<input id="gf" type="number" inputmode="numeric" min="0"></label>
     <button class="pri" style="grid-column:1/-1">Save goals</button>
   </form>
-
-  <h2 class="sec">Settings</h2>
+  <h2 class="sec">Food lookups</h2>
   <div class="plan">
 <div id="gemBox" style="display:grid;gap:12px">
     <label>Google Gemini API key, for food photos<input id="kAI" type="password" autocomplete="off" placeholder="AIza…"></label>
@@ -186,6 +203,26 @@ h2.sec{font-size:22px;margin:26px 0 10px}
   <input type="file" id="impFile" accept="application/json,.json" hidden>
   <p class="foot">Nutrition comes from the USDA FoodData Central database, <a href="https://world.openfoodfacts.org">Open Food Facts</a> (crowd-sourced) and, for photos, Gemini's estimates. Calorie targets use the Mifflin-St Jeor equation. All of it is approximate and not medical advice.</p>
 </section>
+</main>
+
+<nav class="tabbar" aria-label="Sections"><div class="in">
+  <button data-go="today" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Today</button>
+  <button data-go="nutrients"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Nutrients</button>
+  <button class="plus" id="bAdd" aria-label="Add food"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-go="progress"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Progress</button>
+  <button data-go="settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+</div></nav>
+
+<div id="addMenu" hidden><div class="panel2" role="dialog" aria-modal="true" aria-label="Add food">
+  <h2 style="font-size:24px">Add food</h2>
+  <div class="opts">
+    <button class="pri" id="bSnap"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo of food</button>
+    <button class="pri" id="bScan"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 8v8M11 8v8M14 8v8M17 8v8"/></svg>Scan barcode</button>
+    <button id="bSearch"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search food</button>
+    <button id="bManual"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Manual entry</button>
+  </div>
+  <button id="addCancel">Cancel</button>
+</div></div>
 
 <style>
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
@@ -274,7 +311,7 @@ const COMMON=[
 ['Cola, regular','12 oz can',140,0,39,0],['Beer, regular','12 oz',153,1.6,12.6,0]
 ].map(([name,serving,cal,p,c,f])=>({name,serving,cal,p,c,f,m:null,src:'Common food'}));
 
-const status=t=>{$('#status').textContent=t};
+let stT=0;const status=t=>{const e=$('#status');e.textContent=t;clearTimeout(stT);if(t)stT=setTimeout(()=>{e.textContent=''},3500)};
 const load=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));return true}catch(e){status('Couldn\'t save. Your browser may be in private mode or out of space.');return false}};
 const tot=es=>es.reduce((a,e)=>{const q=e.qty||1;a.cal+=e.cal*q;a.p+=e.p*q;a.c+=e.c*q;a.f+=e.f*q;return a},{cal:0,p:0,c:0,f:0});
@@ -285,16 +322,19 @@ const cleanM=m=>{if(!m||typeof m!=='object')return null;const o={};for(const k o
 
 /* ---------- render ---------- */
 function renderHero(){
-  const t=tot(day.entries),today=ymd(new Date());
-  $('#dlabel').textContent=cur===today?'Today':parse(cur).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  const t=tot(day.entries),today=ymd(new Date()),isT=cur===today;
+  const dl=parse(cur).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  $('#dsub').textContent=isT?'Today · '+dl:dl;
+  $('#dayTitle').textContent=isT?'Today\'s meals':'Meals';
+  $('#dayKcal').textContent=fmt(t.cal)+' kcal';
   $('#next').disabled=cur>=today;
   const left=goals.cal-t.cal;
   $('#left').textContent=fmt(Math.abs(left));
-  $('#leftl').textContent=left>=0?'kcal left':'kcal over';
-  const C=2*Math.PI*52,pct=Math.min(t.cal/(goals.cal||1),1),arc=$('#arc');
-  arc.style.strokeDasharray=C;arc.style.strokeDashoffset=C*(1-pct);
+  $('#leftl').textContent=left>=0?'Calories left':'Calories over';
+  $('#calfill').style.width=Math.min(100,t.cal/(goals.cal||1)*100)+'%';
   $('#eaten').textContent=fmt(t.cal);$('#goal').textContent=fmt(goals.cal);
-  $('#macros').innerHTML=[['Protein','p'],['Carbs','c'],['Fat','f']].map(([n,k])=>`<div class="m"><div class="lab"><span>${n}</span><span>${r0(t[k])} / ${r0(goals[k])} g</span></div><div class="bar"><i style="width:${Math.min(100,t[k]/(goals[k]||1)*100)}%"></i></div></div>`).join('');
+  const C=2*Math.PI*27;
+  $('#macros').innerHTML=[['Protein','p','var(--p)'],['Carbs','c','var(--c)'],['Fat','f','var(--f)']].map(([n,k,col])=>{const pct=Math.min(1,t[k]/(goals[k]||1));return `<div class="rc"><div class="rw"><svg width="68" height="68" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" stroke="#2a2a40"/><circle cx="32" cy="32" r="27" stroke="${col}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .5s"/></svg><b>${r0(t[k])}</b></div><span>${n}</span><small>of ${r0(goals[k])} g</small></div>`}).join('');
 }
 function renderLog(){
   $('#log').innerHTML=MEALS.map(m=>{
@@ -307,6 +347,7 @@ function renderNuts(){
   for(const e of withM)for(const k of NK)if(e.m[k]!=null)sum[k]=(sum[k]||0)+e.m[k]*(e.qty||1);
   $('#nutNote').textContent=!n?'Log some food to see your vitamins and minerals.':withM.length===n?`Totals from all ${n} foods logged.`:`Totals from ${withM.length} of ${n} foods. The rest have no vitamin or mineral data. USDA search results and food photos include it; the common-foods list and some packaged foods don't.`;
   let g='';
+  $('#nutMini').innerHTML=['iron','calcium','b12'].map(k=>{const[,l,u]=NUT.find(n=>n[0]===k),v=sum[k]||0,t=T[k].t,pct=v/t*100;return `<div class="mini"><span>${l}</span><div class="nb"><i class="${pct>=100?'full':''}" style="width:${Math.min(100,pct)}%"></i></div><b>${r1(v)} / ${r1(t)} ${u}</b></div>`}).join('')+(n&&withM.length<n?`<p class="note" style="font-size:12px">From ${withM.length} of ${n} foods with vitamin data.</p>`:'');
   $('#nuts').innerHTML=NUT.map(([k,l,u,grp])=>{
     const v=sum[k]||0,t=T[k].t,lim=T[k].lim,pct=t?v/t*100:0;
     const cls=lim?(pct>100?'over':''):(pct>=100?'full':'');
@@ -660,6 +701,19 @@ async function importData(f){
 }
 
 /* ---------- events ---------- */
+const TABS=['today','nutrients','progress','settings'];
+function showTab(t){
+  if(!TABS.includes(t))t='today';
+  for(const n of TABS)$('#tab-'+n).hidden=n!==t;
+  document.querySelectorAll('.tabbar [data-go]').forEach(b=>b.dataset.go===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t);
+  window.scrollTo(0,0);if(t==='progress')renderWeights();
+}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)showTab(g.dataset.go)});
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+const openAdd=()=>{$('#addMenu').hidden=false},closeAdd=()=>{$('#addMenu').hidden=true};
+$('#bAdd').onclick=openAdd;$('#addCancel').onclick=closeAdd;
+$('#addMenu').addEventListener('click',e=>{if(e.target.id==='addMenu'||e.target.closest('.opts button'))closeAdd()});
 $('#bSnap').onclick=()=>{if(!keys.gemini){openKeySheet();return}$('#foodCam').click()};
 $('#bScan').onclick=openScanner;
 $('#bSearch').onclick=()=>openSearch();
@@ -675,7 +729,7 @@ $('#sheetBody').addEventListener('click',e=>{
   const x=e.target.closest('[data-x]');if(!x)return;
   ({cancel:closeSheet,commit,delete:del,describe,scan:openScanner,search:()=>openSearch(),manual:()=>openReview([{}],{title:'Add manually'}),
     snap:()=>{closeSheet();$('#bSnap').click()},photo:()=>{stopCam();$('#photo').click()},
-    gokeys:()=>{closeSheet();$('#kAI').scrollIntoView({behavior:'smooth',block:'center'});$('#kAI').focus()},
+    gokeys:()=>{closeSheet();showTab('settings');$('#kAI').scrollIntoView({behavior:'smooth',block:'center'});$('#kAI').focus()},
     'describe-open':()=>openSheet(`<h2>Describe what you ate</h2><textarea id="desc" placeholder="2 scrambled eggs, 1 slice sourdough with butter, black coffee"></textarea><div class="row"><button class="pri" data-x="describe">Get macros</button><button data-x="cancel">Cancel</button></div>`)
   })[x.dataset.x]?.();
 });
@@ -685,7 +739,7 @@ $('#sheetBody').addEventListener('submit',e=>{
   if(e.target.id==='sForm'){$('#sIn').blur();runSearch($('#sIn').value)}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#addMenu').hidden)closeAdd();else if(!$('#sheet').hidden)closeSheet()});
 $('#sheetBody').addEventListener('input',e=>{
   if(e.target.id==='sIn'){showLocal(e.target.value);return}
   const k=e.target.dataset.k,row=e.target.closest('.it');if(!k||!row||!review)return;
@@ -713,7 +767,7 @@ $('#gform').addEventListener('submit',e=>{
 });
 for(const id of['pSex','pAge','pAct','pFt','pIn','pGoal','pDate'])$('#'+id).addEventListener('input',readProfile);
 $('#pWt').addEventListener('input',calcPlan);
-$('#bApply').onclick=()=>{if(!plan)return;goals={...plan};save('goals',goals);renderGoals();renderHero();renderNuts();loadWeek();status(`Daily goal set to ${fmt(goals.cal)} kcal.`);window.scrollTo({top:0,behavior:'smooth'})};
+$('#bApply').onclick=()=>{if(!plan)return;goals={...plan};save('goals',goals);renderGoals();renderHero();renderNuts();loadWeek();showTab('today');status(`Daily goal set to ${fmt(goals.cal)} kcal.`)};
 $('#wForm').addEventListener('submit',e=>{
   e.preventDefault();const lb=num($('#wIn').value);if(lb<50||lb>1000)return;
   const d=ymd(new Date());weights=weights.filter(w=>w.d!==d).concat({d,lb}).sort((a,b)=>a.d<b.d?-1:1);
@@ -749,6 +803,7 @@ function init(){
   $('#kAI').value=keys.gemini||'';$('#kUSDA').value=keys.usda||'';
   renderGoals();renderRecents();renderProfile();renderWeights();loadDay();
   showGem();if(keys.gemini&&!keys.geminiOk)checkGem();
+  showTab(location.hash.slice(1));
 }
 init();
 }
