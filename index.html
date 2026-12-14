@@ -597,21 +597,32 @@ const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res
 const SCHEMA=`Reply with JSON only, no prose and no code fences, in this shape:
 {"items":[{"name":string,"serving":string,"cal":number,"p":number,"c":number,"f":number,"m":{"fiber":g,"sugar":g,"satfat":g,"chol":mg,"sodium":mg,"potassium":mg,"calcium":mg,"iron":mg,"magnesium":mg,"zinc":mg,"vitA":µg RAE,"vitC":mg,"vitD":µg,"b12":µg,"folate":µg DFE}}],"note":string}
 All numbers are for ONE serving exactly as written in "serving", which must state an amount in grams or ounces (e.g. "1 cup cooked (185 g)"). cal is kcal; p, c and f are grams of protein, total carbohydrate and fat. Base values on USDA data or the product label. "note" is one short sentence on what is most uncertain (hidden oil, sauces, portion size), or "".`;
-const GEM_MODELS=['gemini-flash-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
-let gemFast=true;
+/* Fastest models first. The model and settings that worked are remembered so later photos skip failed tries. */
+const GEM_MODELS=['gemini-flash-lite-latest','gemini-3.5-flash-lite','gemini-flash-latest','gemini-3.8-flash','gemini-3.6-flash'];
+let gemPref=load('gem')||{};
+let lastAI={ms:0,model:''};
 async function claude(parts){
   if(!keys.gemini)throw Object.assign(new Error('nokey'),{nokey:1});
   aiCtl=new AbortController();
+  const t0=performance.now();
+  const order=gemPref.model?[gemPref.model,...GEM_MODELS.filter(m=>m!==gemPref.model)]:GEM_MODELS;
   let last;
-  for(const model of GEM_MODELS){
-    const go=fast=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys.gemini)}`,{method:'POST',signal:aiCtl.signal,headers:{'content-type':'application/json'},
-      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2,...(fast?{thinkingConfig:{thinkingLevel:'low'}}:{})}})});
-    let r=await go(gemFast),j=await r.json().catch(()=>({}));
-    if(!r.ok&&r.status===400&&gemFast&&/think/i.test((j.error&&j.error.message)||'')){gemFast=false;r=await go(false);j=await r.json().catch(()=>({}))}
+  for(const model of order){
+    const go=think=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys.gemini)}`,{method:'POST',signal:aiCtl.signal,headers:{'content-type':'application/json'},
+      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2,maxOutputTokens:2048,...(think?{thinkingConfig:{thinkingLevel:think}}:{})}})});
+    let think=gemPref.model===model?(gemPref.think??'minimal'):'minimal';
+    let r=await go(think),j=await r.json().catch(()=>({}));
+    if(!r.ok&&r.status===400&&think&&/think/i.test((j.error&&j.error.message)||'')){
+      think=think==='minimal'?'low':'';
+      r=await go(think);j=await r.json().catch(()=>({}));
+      if(!r.ok&&r.status===400&&think&&/think/i.test((j.error&&j.error.message)||'')){think='';r=await go('');j=await r.json().catch(()=>({}))}
+    }
     if(!r.ok){last=Object.assign(new Error((j.error&&j.error.message)||('HTTP '+r.status)),{status:r.status});if(r.status===404||r.status===429)continue;throw last}
     const c=(j.candidates||[])[0];
     if(!c||!c.content){throw Object.assign(new Error('blocked'),{blocked:1})}
-    const t=(c.content.parts||[]).map(p=>p.text||'').join('');
+    if(gemPref.model!==model||gemPref.think!==think){gemPref={model,think};save('gem',gemPref)}
+    lastAI={ms:performance.now()-t0,model};
+    const t=(c.content.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
     return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
   }
   throw last;
@@ -629,12 +640,12 @@ function showAI(v,img){
   if($('#sheet').hidden)return;aiCtl=null;
   const items=(v&&Array.isArray(v.items)?v.items:[]).map(x=>({name:String(x.name||'Food'),serving:String(x.serving||'1 serving'),cal:num(x.cal),p:num(x.p),c:num(x.c),f:num(x.f),m:cleanM(x.m)}));
   if(!items.length){openSheet(`<h2>No food found</h2><p class="note">${esc((v&&v.note)||'Try another photo with the food in clear view.')}</p><div class="row"><button data-x="cancel">Close</button></div>`);return}
-  openReview(items,{title:'Here\'s my estimate',note:((v.note?v.note+' ':'')+'Adjust servings if the portion looks off.'),img});
+  openReview(items,{title:'Here\'s my estimate',note:((v.note?v.note+' ':'')+'Adjust servings if the portion looks off.'+(lastAI.ms?` (${(lastAI.ms/1000).toFixed(1)} s)`:'')),img});
 }
 async function snapFood(f){
   loading('Looking at your food…');
   try{
-    const b=await shrink(f,1024),url=await toB64(b),data=url.split(',')[1];
+    const b=await shrink(f,800),url=await toB64(b),data=url.split(',')[1];
     const v=await claude([{inlineData:{mimeType:'image/jpeg',data}},{text:'Identify each distinct food and drink in this photo and estimate the portion actually visible. If the photo shows a Nutrition Facts label, read it exactly instead and return one item with the label\'s serving size.\n\n'+SCHEMA}]);
     showAI(v,url);
   }catch(e){aiFail(e)}
