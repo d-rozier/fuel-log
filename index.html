@@ -393,7 +393,9 @@ let rz;const wro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(renderWe
 /* ---------- sheet & review ---------- */
 function openSheet(html){stopCam();$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden'}
 function closeSheet(){stopCam();if(aiCtl){aiCtl.abort();aiCtl=null}$('#sheet').hidden=true;document.body.style.overflow='';review=null}
-const loading=t=>openSheet(`<div class="spin"></div><p class="note" id="ltxt" style="text-align:center">${esc(t)}</p><div class="row"><button data-x="cancel">Cancel</button></div>`);
+let ltT=0;
+const loading=t=>{openSheet(`<div class="spin"></div><p class="note" id="ltxt" style="text-align:center">${esc(t)}</p><p class="note" id="lsec" style="text-align:center"></p><div class="row"><button data-x="cancel">Cancel</button></div>`);
+  const st=Date.now();clearInterval(ltT);ltT=setInterval(()=>{const e=$('#lsec');if(!e){clearInterval(ltT);return}const n=Math.round((Date.now()-st)/1000);e.textContent=n>=3?n+' s':''},500)};
 const setLoading=t=>{const e=$('#ltxt');if(e)e.textContent=t};
 function micHTML(it){
   const q=num(it.qty)||1;
@@ -555,14 +557,16 @@ const SCHEMA=`Reply with JSON only, no prose and no code fences, in this shape:
 {"items":[{"name":string,"serving":string,"cal":number,"p":number,"c":number,"f":number,"m":{"fiber":g,"sugar":g,"satfat":g,"chol":mg,"sodium":mg,"potassium":mg,"calcium":mg,"iron":mg,"magnesium":mg,"zinc":mg,"vitA":µg RAE,"vitC":mg,"vitD":µg,"b12":µg,"folate":µg DFE}}],"note":string}
 All numbers are for ONE serving exactly as written in "serving", which must state an amount in grams or ounces (e.g. "1 cup cooked (185 g)"). cal is kcal; p, c and f are grams of protein, total carbohydrate and fat. Base values on USDA data or the product label. "note" is one short sentence on what is most uncertain (hidden oil, sauces, portion size), or "".`;
 const GEM_MODELS=['gemini-flash-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
+let gemFast=true;
 async function claude(parts){
   if(!keys.gemini)throw Object.assign(new Error('nokey'),{nokey:1});
   aiCtl=new AbortController();
   let last;
   for(const model of GEM_MODELS){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys.gemini)}`,{method:'POST',signal:aiCtl.signal,headers:{'content-type':'application/json'},
-      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
-    const j=await r.json().catch(()=>({}));
+    const go=fast=>fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys.gemini)}`,{method:'POST',signal:aiCtl.signal,headers:{'content-type':'application/json'},
+      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2,...(fast?{thinkingConfig:{thinkingLevel:'low'}}:{})}})});
+    let r=await go(gemFast),j=await r.json().catch(()=>({}));
+    if(!r.ok&&r.status===400&&gemFast&&/think/i.test((j.error&&j.error.message)||'')){gemFast=false;r=await go(false);j=await r.json().catch(()=>({}))}
     if(!r.ok){last=Object.assign(new Error((j.error&&j.error.message)||('HTTP '+r.status)),{status:r.status});if(r.status===404||r.status===429)continue;throw last}
     const c=(j.candidates||[])[0];
     if(!c||!c.content){throw Object.assign(new Error('blocked'),{blocked:1})}
@@ -589,7 +593,7 @@ function showAI(v,img){
 async function snapFood(f){
   loading('Looking at your food…');
   try{
-    const b=await shrink(f,1280),url=await toB64(b),data=url.split(',')[1];
+    const b=await shrink(f,1024),url=await toB64(b),data=url.split(',')[1];
     const v=await claude([{inlineData:{mimeType:'image/jpeg',data}},{text:'Identify each distinct food and drink in this photo and estimate the portion actually visible. If the photo shows a Nutrition Facts label, read it exactly instead and return one item with the label\'s serving size.\n\n'+SCHEMA}]);
     showAI(v,url);
   }catch(e){aiFail(e)}
