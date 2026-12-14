@@ -76,7 +76,7 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 .chip b{color:var(--acc);margin-inline-end:4px}
 </style>
 <section class="wrap">
-  <div class="acts"><button class="pri" id="bSnap">Photo of food</button><button class="pri" id="bScan">Scan barcode</button><button id="bSearch">Search food</button><button id="bManual">Manual entry</button></div>
+  <div class="acts"><button class="pri" id="bScan" style="grid-column:1/-1">Scan barcode</button><button id="bSearch">Search food</button><button id="bManual">Manual entry</button><button id="bSnap" hidden></button></div>
   <p id="status" role="status"></p>
   <div id="recWrap" hidden><h2 class="sec" style="margin-top:8px;font-size:18px">Quick add</h2><div class="recents" id="recents"></div></div>
 </section>
@@ -170,8 +170,7 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 
   <h2 class="sec">Settings</h2>
   <div class="plan">
-    <label>Anthropic API key, for food photos<input id="kAI" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
-    <p class="note">Food photos are estimated by Claude. Create a key at <a href="https://console.anthropic.com/settings/keys" style="color:var(--acc)">console.anthropic.com</a>. Each photo costs about a cent or two, billed to whoever owns the key. The key is stored on this phone only.</p>
+    <input id="kAI" type="hidden">
     <label>USDA FoodData Central key (optional)<input id="kUSDA" type="password" autocomplete="off" placeholder="Leave blank to use the shared demo key"></label>
     <p class="note">USDA search gives full vitamin and mineral data. The shared demo key allows about 30 searches an hour; a free personal key from <a href="https://fdc.nal.usda.gov/api-key-signup" style="color:var(--acc)">fdc.nal.usda.gov</a> removes that limit.</p>
     <button class="pri" id="bKeys">Save settings</button>
@@ -181,7 +180,7 @@ h2.sec{font-size:22px;margin:26px 0 10px}
   <p class="note">Your log is saved on this phone only, in this browser. Export a backup now and then so you don't lose it.</p>
   <div class="row" style="margin-top:10px"><button id="bExport">Export backup</button><button id="bImport">Import backup</button></div>
   <input type="file" id="impFile" accept="application/json,.json" hidden>
-  <p class="foot">Nutrition comes from the USDA FoodData Central database, <a href="https://world.openfoodfacts.org">Open Food Facts</a> (crowd-sourced) and, for photos, Claude's estimates. Calorie targets use the Mifflin-St Jeor equation. All of it is approximate and not medical advice.</p>
+  <p class="foot">Nutrition comes from the USDA FoodData Central database and <a href="https://world.openfoodfacts.org">Open Food Facts</a> (crowd-sourced). Calorie targets use the Mifflin-St Jeor equation. All of it is approximate and not medical advice.</p>
 </section>
 
 <style>
@@ -302,7 +301,7 @@ function renderLog(){
 function renderNuts(){
   const T=targets(),sum={},n=day.entries.length,withM=day.entries.filter(hasM);
   for(const e of withM)for(const k of NK)if(e.m[k]!=null)sum[k]=(sum[k]||0)+e.m[k]*(e.qty||1);
-  $('#nutNote').textContent=!n?'Log some food to see your vitamins and minerals.':withM.length===n?`Totals from all ${n} foods logged.`:`Totals from ${withM.length} of ${n} foods. The rest have no vitamin or mineral data. USDA search results and food photos include it; the common-foods list and some packaged foods don't.`;
+  $('#nutNote').textContent=!n?'Log some food to see your vitamins and minerals.':withM.length===n?`Totals from all ${n} foods logged.`:`Totals from ${withM.length} of ${n} foods. The rest have no vitamin or mineral data. USDA search results include it; the common-foods list and some packaged foods don't.`;
   let g='';
   $('#nuts').innerHTML=NUT.map(([k,l,u,grp])=>{
     const v=sum[k]||0,t=T[k].t,lim=T[k].lim,pct=t?v/t*100:0;
@@ -461,7 +460,7 @@ async function lookup(code){
     for(const c of tries){const j=await getJSON(`${OFF}/api/v2/product/${c}.json?fields=${FIELDS}`);if(j&&j.status===1){it=fromOff(j.product);if(it)break}}
     if($('#sheet').hidden)return;
     if(it)openReview([it],{title:'Scanned product',note:`Barcode ${code}. From Open Food Facts; check it against the package.`});
-    else openSheet(`<h2>Product not in the database</h2><p class="note">The barcode read fine (${esc(code)}), but Open Food Facts doesn't have nutrition for it yet. Snap a photo of the nutrition label instead, search by name, or enter it from the label.</p><div class="row"><button class="pri" data-x="snap">Photo of label</button><button data-x="search">Search</button><button data-x="manual">Manual</button></div><button data-x="cancel">Close</button>`);
+    else openSheet(`<h2>Product not in the database</h2><p class="note">The barcode read fine (${esc(code)}), but Open Food Facts doesn't have nutrition for it yet. Search by name, or enter it from the label.</p><div class="row"><button class="pri" data-x="search">Search</button><button data-x="manual">Manual</button></div><button data-x="cancel">Close</button>`);
   }catch(e){if(!$('#sheet').hidden)openSheet(`<h2>Couldn't look that up</h2><p class="note">Check your internet connection and try again.</p><div class="row"><button data-x="cancel">Close</button></div>`)}
 }
 
@@ -704,7 +703,7 @@ $('#wForm').addEventListener('submit',e=>{
   const d=ymd(new Date());weights=weights.filter(w=>w.d!==d).concat({d,lb}).sort((a,b)=>a.d<b.d?-1:1);
   save('weights',{items:weights});$('#wIn').value='';$('#pWt').value=lb;calcPlan();renderWeights();status(`Logged ${r1(lb)} lb.`);
 });
-$('#bKeys').onclick=()=>{keys={anthropic:$('#kAI').value.trim(),usda:$('#kUSDA').value.trim()};save('keys',keys);status('Settings saved.')};
+$('#bKeys').onclick=()=>{keys={anthropic:'',usda:$('#kUSDA').value.trim()};save('keys',keys);status('Settings saved.')};
 let lastToday=ymd(new Date());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCam();return}const t=ymd(new Date());if(t!==lastToday){if(cur===lastToday)cur=t;lastToday=t;loadDay()}});
 
@@ -713,7 +712,7 @@ function init(){
   const r=load('recents');recents=r&&Array.isArray(r.items)?r.items:[];
   const p=load('profile');if(p)profile={...profile,...p};
   const w=load('weights');weights=w&&Array.isArray(w.items)?w.items:[];
-  const k=load('keys');if(k)keys={...keys,...k};
+  const k=load('keys');if(k)keys={...keys,...k};keys.anthropic='';save('keys',keys);
   $('#kAI').value=keys.anthropic||'';$('#kUSDA').value=keys.usda||'';
   renderGoals();renderRecents();renderProfile();renderWeights();loadDay();
 }
