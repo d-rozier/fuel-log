@@ -170,8 +170,11 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 
   <h2 class="sec">Settings</h2>
   <div class="plan">
+<div id="gemBox" style="display:grid;gap:12px">
     <label>Google Gemini API key, for food photos<input id="kAI" type="password" autocomplete="off" placeholder="AIza…"></label>
     <p class="note">Food photos are estimated by Google's Gemini. Get a free key at <a href="https://aistudio.google.com/apikey" style="color:var(--acc)">aistudio.google.com/apikey</a>: sign in with a Google account, tap Create API key, and paste it here. No credit card is needed, and the free tier easily covers daily meal logging. On the free tier Google may use the photos to improve its products. The key is stored on this phone only.</p>
+</div>
+    <p class="note" id="gemOk" hidden>✓ Food photos are connected. <button type="button" id="bChangeKey" style="min-height:32px;padding:0 10px;font-size:13px;margin-inline-start:6px">Change key</button></p>
     <label>USDA FoodData Central key (optional)<input id="kUSDA" type="password" autocomplete="off" placeholder="Leave blank to use the shared demo key"></label>
     <p class="note">USDA search gives full vitamin and mineral data. The shared demo key allows about 30 searches an hour; a free personal key from <a href="https://fdc.nal.usda.gov/api-key-signup" style="color:var(--acc)">fdc.nal.usda.gov</a> removes that limit.</p>
     <button class="pri" id="bKeys">Save settings</button>
@@ -572,7 +575,8 @@ function aiFail(e){
   if(e&&e.name==='AbortError')return;
   aiCtl=null;
   if(e&&e.nokey){openKeySheet();return}
-  const msg=e&&(e.status===401||e.status===403||/API.key/i.test(e.message||''))?'The Gemini key was rejected. Check it under Settings.':e&&e.status===429?'The free Gemini limit was reached for now. Wait a minute and try again.':e&&e.blocked?'Gemini declined to read that photo. Try another angle.':e instanceof SyntaxError?'The answer came back garbled. Try again.':'That didn\'t work. Check your connection and try again.';
+  const bad=e&&(e.status===401||e.status===403||/API.key/i.test(e.message||''));if(bad){keys.geminiOk=false;save('keys',keys);showGem()}
+  const msg=bad?'The Gemini key was rejected. Check it under Settings.':e&&e.status===429?'The free Gemini limit was reached for now. Wait a minute and try again.':e&&e.blocked?'Gemini declined to read that photo. Try another angle.':e instanceof SyntaxError?'The answer came back garbled. Try again.':'That didn\'t work. Check your connection and try again.';
   openSheet(`<h2>Couldn't estimate that</h2><p class="note">${esc(msg)}</p><div class="row"><button data-x="cancel">Close</button></div>`);
 }
 function openKeySheet(){openSheet(`<h2>Food photos need a free key</h2><p class="note">Photo estimates are done by Google's Gemini. Get a free key at aistudio.google.com/apikey (sign in with Google, tap Create API key, no credit card), then paste it in Settings at the bottom of this page.</p><div class="row"><button class="pri" data-x="gokeys">Go to Settings</button><button data-x="cancel">Close</button></div>`)}
@@ -711,7 +715,24 @@ $('#wForm').addEventListener('submit',e=>{
   const d=ymd(new Date());weights=weights.filter(w=>w.d!==d).concat({d,lb}).sort((a,b)=>a.d<b.d?-1:1);
   save('weights',{items:weights});$('#wIn').value='';$('#pWt').value=lb;calcPlan();renderWeights();status(`Logged ${r1(lb)} lb.`);
 });
-$('#bKeys').onclick=()=>{keys={gemini:$('#kAI').value.trim(),usda:$('#kUSDA').value.trim()};save('keys',keys);status('Settings saved.')};
+function showGem(){const ok=!!(keys.gemini&&keys.geminiOk);$('#gemBox').hidden=ok;$('#gemBox').style.display=ok?'none':'grid';$('#gemOk').hidden=!ok}
+async function checkGem(){
+  if(!keys.gemini){keys.geminiOk=false;save('keys',keys);showGem();return null}
+  try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=1&key=${encodeURIComponent(keys.gemini)}`);
+    if(r.ok){keys.geminiOk=true;save('keys',keys);showGem();return true}
+    if(r.status===400||r.status===401||r.status===403){keys.geminiOk=false;save('keys',keys);showGem();return false}
+  }catch(e){}
+  return null;
+}
+$('#bKeys').onclick=async()=>{
+  const g=$('#kAI').value.trim();
+  keys={...keys,gemini:g,usda:$('#kUSDA').value.trim(),geminiOk:false};save('keys',keys);
+  if(!g){showGem();status('Settings saved.');return}
+  status('Checking the Gemini key…');
+  const ok=await checkGem();
+  status(ok===true?'Gemini key accepted. Food photos are ready.':ok===false?'Google rejected that Gemini key. Copy it again from aistudio.google.com/apikey.':'Saved, but couldn\'t reach Google to check the key. It will be checked next time you open the app.');
+};
+$('#bChangeKey').onclick=()=>{keys.geminiOk=false;save('keys',keys);showGem();$('#kAI').focus()};
 let lastToday=ymd(new Date());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCam();return}const t=ymd(new Date());if(t!==lastToday){if(cur===lastToday)cur=t;lastToday=t;loadDay()}});
 
@@ -720,9 +741,10 @@ function init(){
   const r=load('recents');recents=r&&Array.isArray(r.items)?r.items:[];
   const p=load('profile');if(p)profile={...profile,...p};
   const w=load('weights');weights=w&&Array.isArray(w.items)?w.items:[];
-  const k=load('keys');if(k)keys={usda:k.usda||'',gemini:k.gemini||''};
+  const k=load('keys');if(k)keys={usda:k.usda||'',gemini:k.gemini||'',geminiOk:!!k.geminiOk};
   $('#kAI').value=keys.gemini||'';$('#kUSDA').value=keys.usda||'';
   renderGoals();renderRecents();renderProfile();renderWeights();loadDay();
+  showGem();if(keys.gemini&&!keys.geminiOk)checkGem();
 }
 init();
 }
