@@ -6,30 +6,35 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fuel log">
-<meta name="theme-color" content="#e0472b">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b0b10">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121110);--card:light-dark(#f4f1ed,#1f1c1a);--ink:light-dark(#191512,#f3efe9);--mute:light-dark(#6a625a,#a69c92);--line:light-dark(#e3ddd5,#322e2a);--hero:light-dark(#e0472b,#a9331d);--p:light-dark(#2563eb,#7aa3ff);--c:light-dark(#b87300,#f5b43c);--f:light-dark(#8a2fc0,#c995f0);--acc:light-dark(#d63f23,#ff8466)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b0b10;--card:#181827;--card2:#1f1f31;--ink:#ececf6;--mute:#8a8ba0;--line:#2a2a40;--acc:#8c7fff;--acc2:#6d5dfc;--grad:linear-gradient(135deg,#6d5dfc,#b06cff);--p:#6aa8ff;--c:#fab219;--f:#ff8fa3;--ok:#4fd1a5;--warn:#ff6b6b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:600;background:var(--card)}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 16px;font-weight:600;background:var(--card2)}
 button:disabled{opacity:.45;cursor:default}
-input,select,textarea{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;width:100%}
+input,select,textarea{font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;width:100%}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wrap{max-width:680px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
-.pri{background:var(--acc);color:#fff}
+.pri{background:var(--acc2);color:#fff}
+.note{margin:0;color:var(--mute);font-size:14px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+label input,label select{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+h2.sec{font-size:22px;margin:26px 0 10px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-.hero{background:var(--hero);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 24px}
+.hero{background:var(--grad);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 24px}
 .top{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .top h1{font-size:28px;font-weight:800}
 .nav{display:flex;align-items:center;gap:4px}
@@ -63,16 +68,15 @@ input,select,textarea{font-size:16px;min-height:44px;border-radius:10px;border:1
 </div></header>
 
 <style>
-.acts{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:16px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .acts button{min-height:56px}
 #status{color:var(--mute);font-size:14px;margin:8px 0 0;min-height:1.5em}
 .recents{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}
 .chip{flex:none;min-height:40px;border-radius:20px;font-weight:500;font-size:14px;white-space:nowrap}
 .chip b{color:var(--acc);margin-inline-end:4px}
-h2.sec{font-size:22px;margin:22px 0 10px}
 </style>
 <section class="wrap">
-  <div class="acts"><button class="pri" id="bScan">Scan barcode</button><button id="bSearch">Search food</button><button id="bManual">Manual</button></div>
+  <div class="acts"><button class="pri" id="bSnap">Photo of food</button><button class="pri" id="bScan">Scan barcode</button><button id="bSearch">Search food</button><button id="bManual">Manual entry</button></div>
   <p id="status" role="status"></p>
   <div id="recWrap" hidden><h2 class="sec" style="margin-top:8px;font-size:18px">Quick add</h2><div class="recents" id="recents"></div></div>
 </section>
@@ -92,22 +96,68 @@ h2.sec{font-size:22px;margin:22px 0 10px}
 <section class="wrap"><h2 class="sec">Log</h2><div id="log"></div></section>
 
 <style>
+.nut{display:grid;grid-template-columns:7.5em minmax(0,1fr) 7.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.nut b{text-align:end;font-weight:600}
+.nb{height:10px;background:var(--card2);border-radius:6px;overflow:hidden}
+.nb i{display:block;height:100%;border-radius:6px;background:var(--acc)}
+.nb i.full{background:var(--ok)}.nb i.over{background:var(--warn)}
+.ngrp{font-size:13px;color:var(--mute);font-weight:600;margin:12px 0 2px}
+</style>
+<section class="wrap"><h2 class="sec">Vitamins &amp; minerals</h2>
+  <p class="note" id="nutNote"></p>
+  <div id="nuts"></div>
+</section>
+
+<style>
+.plan{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g2b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.big{font:800 34px/1 Outfit,sans-serif;color:var(--acc)}
+.res{display:grid;gap:6px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-bottom:1px solid var(--line);padding:6px 0}
+.kv span{color:var(--mute)}
+.warn{color:var(--warn);font-size:14px;margin:0}
+.wchart{height:120px;width:100%;display:block}
+.wlist{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+@media(max-width:430px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="wrap"><h2 class="sec">Goal weight</h2>
+  <div class="plan">
+    <div class="g3">
+      <label>Sex<select id="pSex"><option value="m">Male</option><option value="f">Female</option></select></label>
+      <label>Age<input id="pAge" type="number" inputmode="numeric" min="13" max="100"></label>
+      <label>Activity<select id="pAct">
+        <option value="1.2">Mostly sitting</option><option value="1.375">Light (1–3 workouts/wk)</option><option value="1.55">Moderate (3–5/wk)</option><option value="1.725">Very active (6–7/wk)</option><option value="1.9">Athlete / physical job</option></select></label>
+      <label>Height ft<input id="pFt" type="number" inputmode="numeric" min="3" max="8"></label>
+      <label>Height in<input id="pIn" type="number" inputmode="decimal" min="0" max="11.9"></label>
+      <label>Weight lb<input id="pWt" type="number" inputmode="decimal" min="50"></label>
+      <label>Goal weight lb<input id="pGoal" type="number" inputmode="decimal" min="50"></label>
+      <label style="grid-column:span 2">Reach it by<input id="pDate" type="date"></label>
+    </div>
+    <div class="res" id="planOut"></div>
+    <button class="pri" id="bApply" disabled>Use this as my daily goal</button>
+  </div>
+  <h2 class="sec" style="font-size:18px">Weigh-ins</h2>
+  <form class="row" id="wForm"><input id="wIn" type="number" inputmode="decimal" min="50" placeholder="Today's weight (lb)" aria-label="Today's weight in pounds" style="flex:2"><button class="pri">Log weight</button></form>
+  <svg class="wchart" id="wChart" aria-label="Weight trend"></svg>
+  <div class="wlist" id="wList"></div>
+</section>
+
+<style>
 .wr{display:grid;grid-template-columns:3em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .wr b{text-align:end}
 .wb{position:relative;height:14px;background:var(--card);border-radius:7px}
-.wb i{display:block;height:100%;background:var(--acc);border-radius:7px;opacity:.85}
+.wb i{display:block;height:100%;background:var(--acc);border-radius:7px}
 .wb i.over{background:var(--c)}
 .wb s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
-#avg{color:var(--mute);font-size:14px}
 </style>
-<section class="wrap"><h2 class="sec">Last 7 days</h2><div id="week"></div><p id="avg"></p></section>
+<section class="wrap"><h2 class="sec">Last 7 days</h2><div id="week"></div><p class="note" id="avg"></p></section>
 
 <style>
 .goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
-label input,label select{color:var(--ink)}
 @media(max-width:430px){.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foot{color:var(--mute);font-size:13px;margin:28px 0 36px}
+.foot a{color:inherit}
 </style>
 <section class="wrap"><h2 class="sec">Daily goals</h2>
   <form id="gform" class="goals">
@@ -117,22 +167,29 @@ label input,label select{color:var(--ink)}
     <label>Fat g<input id="gf" type="number" inputmode="numeric" min="0"></label>
     <button class="pri" style="grid-column:1/-1">Save goals</button>
   </form>
-</section>
-<section class="wrap"><h2 class="sec">Backup</h2>
+
+  <h2 class="sec">Settings</h2>
+  <div class="plan">
+    <label>Anthropic API key, for food photos<input id="kAI" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+    <p class="note">Food photos are estimated by Claude. Create a key at <a href="https://console.anthropic.com/settings/keys" style="color:var(--acc)">console.anthropic.com</a>. Each photo costs about a cent or two, billed to whoever owns the key. The key is stored on this phone only.</p>
+    <label>USDA FoodData Central key (optional)<input id="kUSDA" type="password" autocomplete="off" placeholder="Leave blank to use the shared demo key"></label>
+    <p class="note">USDA search gives full vitamin and mineral data. The shared demo key allows about 30 searches an hour; a free personal key from <a href="https://fdc.nal.usda.gov/api-key-signup" style="color:var(--acc)">fdc.nal.usda.gov</a> removes that limit.</p>
+    <button class="pri" id="bKeys">Save settings</button>
+  </div>
+
+  <h2 class="sec">Backup</h2>
   <p class="note">Your log is saved on this phone only, in this browser. Export a backup now and then so you don't lose it.</p>
   <div class="row" style="margin-top:10px"><button id="bExport">Export backup</button><button id="bImport">Import backup</button></div>
   <input type="file" id="impFile" accept="application/json,.json" hidden>
-  <p class="foot">Barcode and search results come from <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a>, a free crowd-sourced database, and may contain mistakes. Common foods use approximate USDA values. Check the label when it matters.</p>
+  <p class="foot">Nutrition comes from the USDA FoodData Central database, <a href="https://world.openfoodfacts.org">Open Food Facts</a> (crowd-sourced) and, for photos, Claude's estimates. Calorie targets use the Mifflin-St Jeor equation. All of it is approximate and not medical advice.</p>
 </section>
 
 <style>
-#sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 #sheet[hidden]{display:none}
-.panel{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.panel{background:var(--bg);border-top:1px solid var(--line);width:100%;max-width:680px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:14px}
 .panel h2{font-size:24px}
-.note{margin:0;color:var(--mute);font-size:14px}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
-.del{color:var(--acc)}
+.del{color:var(--warn)}
 .it{background:var(--card);border-radius:14px;padding:12px;display:grid;gap:10px}
 .ith{display:flex;gap:10px;align-items:center}
 .ith .nm{font-weight:600}
@@ -140,24 +197,26 @@ label input,label select{color:var(--ink)}
 .inc input{width:22px;min-height:22px}
 .g2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.mode{display:grid;gap:8px}
-.mode button{min-height:64px;text-align:start;display:grid;align-content:center}
-.mode small{font-weight:400;color:var(--mute);font-size:13px}
+details{font-size:14px}summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px}
+.mic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;color:var(--mute);font-size:13px;margin-top:6px}
+.mic span{display:flex;justify-content:space-between}.mic b{color:var(--ink);font-weight:500}
 textarea{min-height:110px;padding:10px;resize:vertical}
-.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--card);border-top-color:var(--acc);animation:sp 1s linear infinite;justify-self:center}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid var(--card2);border-top-color:var(--acc);animation:sp 1s linear infinite;justify-self:center}
 @keyframes sp{to{transform:rotate(360deg)}}
 .tot{font-weight:600}
 .cam{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
-.cam::after{content:"";position:absolute;left:12%;right:12%;top:38%;bottom:38%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
-.res{display:grid;gap:6px}
-.res button{display:flex;justify-content:space-between;gap:10px;text-align:start;font-weight:500;padding:10px 12px;min-height:52px}
-.res small{color:var(--mute);display:block;font-weight:400;font-size:13px}
-.res span:last-child{flex:none;font-weight:600}
+.cam::after{content:"";position:absolute;left:8%;right:8%;top:32%;bottom:32%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.hits{display:grid;gap:6px}
+.hits button{display:flex;justify-content:space-between;gap:10px;text-align:start;font-weight:500;padding:10px 12px;min-height:52px}
+.hits small{color:var(--mute);display:block;font-weight:400;font-size:13px}
+.hits span:last-child{flex:none;font-weight:600}
 .srch{display:flex;gap:8px}.srch button{flex:none}
+.ph{max-height:200px;width:100%;object-fit:cover;border-radius:12px}
 </style>
 <div id="sheet" hidden><div class="panel" id="sheetBody" role="dialog" aria-modal="true"></div></div>
 <input type="file" id="photo" accept="image/*" hidden>
+<input type="file" id="foodCam" accept="image/*" capture="environment" hidden>
 
 <script>
 {
@@ -172,9 +231,23 @@ const r1=n=>Math.round((Number(n)||0)*10)/10;
 const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:0};
 const fmt=n=>r0(n).toLocaleString();
 const LS='fuel:';
-let cur=ymd(new Date()),goals={cal:2200,p:170,c:220,f:70},day={entries:[]},recents=[],review=null,reader=null,stream=null;
+let cur=ymd(new Date()),goals={cal:2200,p:170,c:220,f:70},day={entries:[]},recents=[],review=null,stream=null,scanTimer=0,aiCtl=null;
+let profile={sex:'m',age:'',act:'1.375',ft:'',in:'',goal:'',date:''},weights=[],keys={anthropic:'',usda:''};
 
-/* Common foods, approximate USDA values per serving */
+/* nutrients: key, label, unit, group */
+const NUT=[['fiber','Fiber','g','General'],['sugar','Sugars','g','General'],['satfat','Saturated fat','g','General'],['chol','Cholesterol','mg','General'],
+['sodium','Sodium','mg','Minerals'],['potassium','Potassium','mg','Minerals'],['calcium','Calcium','mg','Minerals'],['iron','Iron','mg','Minerals'],['magnesium','Magnesium','mg','Minerals'],['zinc','Zinc','mg','Minerals'],
+['vitA','Vitamin A','µg','Vitamins'],['vitC','Vitamin C','mg','Vitamins'],['vitD','Vitamin D','µg','Vitamins'],['b12','Vitamin B12','µg','Vitamins'],['folate','Folate','µg','Vitamins']];
+const NK=NUT.map(n=>n[0]);
+/* Daily targets (NIH RDA/AI); limits marked with lim */
+function targets(){
+  const m=profile.sex!=='f',a=num(profile.age)||30,cal=goals.cal||2000;
+  return{fiber:{t:r0(cal/1000*14)},sugar:{t:0},satfat:{t:r0(cal*.1/9),lim:1},chol:{t:300,lim:1},
+    sodium:{t:2300,lim:1},potassium:{t:m?3400:2600},calcium:{t:a>70||(!m&&a>50)?1200:1000},iron:{t:m||a>50?8:18},
+    magnesium:{t:m?(a>30?420:400):(a>30?320:310)},zinc:{t:m?11:8},vitA:{t:m?900:700},vitC:{t:m?90:75},vitD:{t:a>70?20:15},b12:{t:2.4},folate:{t:400}};
+}
+
+/* Common foods, approximate USDA macros per serving (no micronutrient data) */
 const COMMON=[
 ['Egg, large','1 egg (50 g)',72,6.3,0.4,4.8],['Egg whites','1 large white (33 g)',17,3.6,0.2,0.1],
 ['Chicken breast, cooked','100 g',165,31,0,3.6],['Ground beef 90/10, cooked','100 g',217,26,0,11.7],
@@ -196,14 +269,18 @@ const COMMON=[
 ['Almonds','1 oz (28 g)',164,6,6.1,14.2],['Whey protein powder','1 scoop (30 g)',120,24,3,1.5],
 ['Coffee, black','1 cup',2,0.3,0,0],['Orange juice','1 cup (248 g)',112,1.7,25.8,0.5],
 ['Cola, regular','12 oz can',140,0,39,0],['Beer, regular','12 oz',153,1.6,12.6,0]
-].map(([name,serving,cal,p,c,f])=>({name,serving,cal,p,c,f,src:'Common food'}));
+].map(([name,serving,cal,p,c,f])=>({name,serving,cal,p,c,f,m:null,src:'Common food'}));
 
 const status=t=>{$('#status').textContent=t};
 const load=k=>{try{return JSON.parse(localStorage.getItem(LS+k))}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(LS+k,JSON.stringify(v));return true}catch(e){status('Couldn\'t save. Your browser may be in private mode or out of space.');return false}};
 const tot=es=>es.reduce((a,e)=>{const q=e.qty||1;a.cal+=e.cal*q;a.p+=e.p*q;a.c+=e.c*q;a.f+=e.f*q;return a},{cal:0,p:0,c:0,f:0});
 const defMeal=()=>{const h=new Date().getHours();return h<11?'Breakfast':h<15?'Lunch':h>=17&&h<22?'Dinner':'Snacks'};
+const hasM=e=>e.m&&NK.some(k=>e.m[k]!=null);
+const scaleM=(m,s)=>{if(!m)return null;const o={};for(const k of NK)if(m[k]!=null)o[k]=m[k]*s;return o};
+const cleanM=m=>{if(!m||typeof m!=='object')return null;const o={};for(const k of NK){const v=parseFloat(m[k]);if(isFinite(v)&&v>=0)o[k]=v}return Object.keys(o).length?o:null};
 
+/* ---------- render ---------- */
 function renderHero(){
   const t=tot(day.entries),today=ymd(new Date());
   $('#dlabel').textContent=cur===today?'Today':parse(cur).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
@@ -220,6 +297,18 @@ function renderLog(){
   $('#log').innerHTML=MEALS.map(m=>{
     const es=day.entries.filter(e=>e.meal===m),t=tot(es);
     return `<div class="meal"><div class="mh"><h3>${m}</h3><span>${fmt(t.cal)} kcal</span></div>${es.length?es.map(e=>{const q=e.qty||1;return `<button class="ent" data-id="${esc(e.id)}"><span class="en"><b>${esc(e.name)}</b><small>${esc(e.serving||'1 serving')}${q!==1?' × '+esc(r1(q)):''}</small></span><span class="ek"><b>${fmt(e.cal*q)}</b><small><em class="p">P ${r0(e.p*q)}</em> <em class="c">C ${r0(e.c*q)}</em> <em class="f">F ${r0(e.f*q)}</em></small></span></button>`}).join(''):'<p class="empty">Nothing logged yet</p>'}</div>`;
+  }).join('');
+}
+function renderNuts(){
+  const T=targets(),sum={},n=day.entries.length,withM=day.entries.filter(hasM);
+  for(const e of withM)for(const k of NK)if(e.m[k]!=null)sum[k]=(sum[k]||0)+e.m[k]*(e.qty||1);
+  $('#nutNote').textContent=!n?'Log some food to see your vitamins and minerals.':withM.length===n?`Totals from all ${n} foods logged.`:`Totals from ${withM.length} of ${n} foods. The rest have no vitamin or mineral data. USDA search results and food photos include it; the common-foods list and some packaged foods don't.`;
+  let g='';
+  $('#nuts').innerHTML=NUT.map(([k,l,u,grp])=>{
+    const v=sum[k]||0,t=T[k].t,lim=T[k].lim,pct=t?v/t*100:0;
+    const cls=lim?(pct>100?'over':''):(pct>=100?'full':'');
+    const head=grp!==g?`<div class="ngrp">${grp}</div>`:'';g=grp;
+    return `${head}<div class="nut"><span>${l}</span><div class="nb">${t?`<i class="${cls}" style="width:${Math.min(100,pct)}%"></i>`:''}</div><b>${r1(v)}${t?' / '+r1(t):''} ${u}</b></div>`;
   }).join('');
 }
 function renderRecents(){
@@ -239,162 +328,310 @@ function loadWeek(){
 function loadDay(){
   const d=load('day-'+cur);
   day=d&&Array.isArray(d.entries)?d:{entries:[]};
-  renderHero();renderLog();loadWeek();
+  renderHero();renderLog();renderNuts();loadWeek();
 }
 const saveDay=()=>{day.date=cur;save('day-'+cur,day)};
 
-/* sheet */
-function openSheet(html){stopCam();$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden'}
-function closeSheet(){stopCam();$('#sheet').hidden=true;document.body.style.overflow='';review=null}
-const loading=t=>openSheet(`<div class="spin"></div><p class="note" style="text-align:center">${esc(t)}</p><div class="row"><button data-x="cancel">Cancel</button></div>`);
+/* ---------- goal weight planner ---------- */
+const latestWt=()=>weights.length?weights[weights.length-1].lb:0;
+let plan=null;
+function calcPlan(){
+  const out=$('#planOut');plan=null;$('#bApply').disabled=true;
+  const age=num(profile.age),inch=num(profile.ft)*12+num(profile.in),lb=num($('#pWt').value),goal=num(profile.goal),act=num(profile.act)||1.375;
+  if(!age||!inch||!lb){out.innerHTML='<p class="note">Fill in your age, height and weight to see your maintenance calories.</p>';return}
+  const kg=lb*0.4536,cm=inch*2.54,bmr=10*kg+6.25*cm-5*age+(profile.sex==='f'?-161:5),tdee=bmr*act;
+  let h=`<div class="kv"><span>Resting burn (BMR)</span><b>${fmt(bmr)} kcal</b></div><div class="kv"><span>Maintenance (with activity)</span><b>${fmt(tdee)} kcal</b></div>`;
+  if(!goal||!profile.date){out.innerHTML=h+'<p class="note">Add a goal weight and a date to get a daily calorie target.</p>';return}
+  const days=(parse(profile.date)-parse(ymd(new Date())))/864e5;
+  if(days<7){out.innerHTML=h+'<p class="warn">Pick a date at least a week from today.</p>';return}
+  const diff=goal-lb,wk=days/7,rate=diff/wk,daily=diff*3500/days,floor=profile.sex==='f'?1200:1500;
+  let target=tdee+daily,warn='';
+  if(Math.abs(diff)<0.5){target=tdee;h+=`<div class="kv"><span>Daily target</span><b class="big">${fmt(target)}</b></div><p class="note">You're at your goal. This keeps your weight steady.</p>`}
+  else{
+    if(diff<0){
+      if(target<floor){const safeDays=Math.ceil(-diff*3500/(tdee-floor));const d=new Date();d.setDate(d.getDate()+safeDays);
+        warn=`That pace would need ${fmt(target)} kcal a day, below the usual minimum of ${fmt(floor)}. At ${fmt(floor)} a day you'd reach ${r1(goal)} lb around ${d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}. The target below uses ${fmt(floor)}.`;target=floor}
+      else if(-rate>lb*0.01)warn=`Losing ${r1(-rate)} lb a week is more than about 1% of your body weight per week. That's hard to sustain and more likely to cost muscle. A later date would be easier.`;
+    }else if(rate>1)warn=`Gaining ${r1(rate)} lb a week is fast; much of that is likely to be fat. Around 0.25–0.5 lb a week is typical for lean gains.`;
+    h+=`<div class="kv"><span>${diff<0?'To lose':'To gain'}</span><b>${r1(Math.abs(diff))} lb in ${r1(wk)} weeks</b></div><div class="kv"><span>Pace</span><b>${r1(Math.abs(rate))} lb/week</b></div><div class="kv"><span>Daily ${diff<0?'deficit':'surplus'}</span><b>${fmt(Math.abs(tdee-target))} kcal</b></div><div class="kv"><span>Daily calorie target</span><b class="big">${fmt(target)}</b></div>${warn?`<p class="warn">${esc(warn)}</p>`:''}`;
+  }
+  const p=r0(Math.max(goal,0)*0.8)||r0(lb*0.8),f=r0(target*0.27/9),c=Math.max(0,r0((target-p*4-f*9)/4));
+  plan={cal:r0(target),p,c,f};
+  h+=`<p class="note">Applying sets ${fmt(target)} kcal with ${p} g protein (0.8 g per lb of goal weight), ${f} g fat and ${c} g carbs. You can change them under Daily goals.</p>`;
+  out.innerHTML=h;$('#bApply').disabled=false;
+}
+function readProfile(){
+  profile={sex:$('#pSex').value,age:$('#pAge').value,act:$('#pAct').value,ft:$('#pFt').value,in:$('#pIn').value,goal:$('#pGoal').value,date:$('#pDate').value};
+  save('profile',profile);calcPlan();renderNuts();
+}
+function renderProfile(){
+  $('#pSex').value=profile.sex||'m';$('#pAge').value=profile.age||'';$('#pAct').value=profile.act||'1.375';$('#pFt').value=profile.ft||'';$('#pIn').value=profile.in||'';
+  $('#pGoal').value=profile.goal||'';
+  if(!profile.date){const d=new Date();d.setDate(d.getDate()+84);profile.date=ymd(d)}
+  $('#pDate').value=profile.date;$('#pWt').value=latestWt()||'';
+  calcPlan();
+}
+function renderWeights(){
+  const svg=$('#wChart'),list=$('#wList'),pts=weights.slice(-60);
+  if(pts.length<2){svg.innerHTML='';svg.style.display='none';list.innerHTML=pts.length?`<span>Logged ${r1(pts[0].lb)} lb on ${parse(pts[0].d).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`:'<span>Log your weight to see a trend.</span>';return}
+  svg.style.display='block';
+  const W=svg.clientWidth||340,H=120,g=num(profile.goal);
+  const vals=pts.map(p=>p.lb).concat(g?[g]:[]),lo=Math.min(...vals)-1,hi=Math.max(...vals)+1;
+  const x=i=>8+i*(W-16)/(pts.length-1),y=v=>8+(hi-v)*(H-16)/(hi-lo);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.innerHTML=(g?`<line x1="0" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="#4fd1a5" stroke-dasharray="4 4"/>`:'')+
+    `<polyline fill="none" stroke="#8c7fff" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>x(i)+','+y(p.lb)).join(' ')}"/>`+
+    `<circle cx="${x(pts.length-1)}" cy="${y(pts[pts.length-1].lb)}" r="5" fill="#fff"/>`;
+  const first=pts[0],last=pts[pts.length-1],ch=last.lb-first.lb;
+  list.innerHTML=`<span>${esc(parse(first.d).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}: ${r1(first.lb)} lb</span><span>${ch<=0?'':'+'}${r1(ch)} lb${g?' · goal '+r1(g):''}</span><span>Now: ${r1(last.lb)} lb</span>`;
+}
+let rz;const wro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(renderWeights,100)});wro.observe($('#wChart').parentElement);
 
+/* ---------- sheet & review ---------- */
+function openSheet(html){stopCam();$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;document.body.style.overflow='hidden'}
+function closeSheet(){stopCam();if(aiCtl){aiCtl.abort();aiCtl=null}$('#sheet').hidden=true;document.body.style.overflow='';review=null}
+const loading=t=>openSheet(`<div class="spin"></div><p class="note" id="ltxt" style="text-align:center">${esc(t)}</p><div class="row"><button data-x="cancel">Cancel</button></div>`);
+const setLoading=t=>{const e=$('#ltxt');if(e)e.textContent=t};
+function micHTML(it){
+  const q=num(it.qty)||1;
+  if(!it.m)return '';
+  return `<details><summary>Vitamins &amp; minerals</summary><div class="mic">${NUT.filter(([k])=>it.m[k]!=null).map(([k,l,u])=>`<span>${l}<b>${r1(it.m[k]*q)} ${u}</b></span>`).join('')}</div></details>`;
+}
 function itemRow(it,i){
+  const multi=review.items.length>1;
   return `<div class="it" data-i="${i}">
-  <div class="ith"><input class="nm" data-k="name" value="${esc(it.name)}" aria-label="Food name" placeholder="Food name"></div>
+  <div class="ith"><input class="nm" data-k="name" value="${esc(it.name)}" aria-label="Food name" placeholder="Food name">${multi?`<label class="inc"><input type="checkbox" data-k="on" ${it.on!==false?'checked':''}>Add</label>`:''}</div>
   <div class="g2"><label>Serving size<input data-k="serving" value="${esc(it.serving)}"></label><label>Servings<input data-k="qty" type="number" inputmode="decimal" step="0.25" min="0" value="${esc(r1(it.qty))}"></label></div>
   ${it.g100?`<label>Or enter grams<input data-k="grams" type="number" inputmode="decimal" min="0" placeholder="e.g. 150"></label>`:''}
   <div class="g4">${[['cal','kcal'],['p','Protein'],['c','Carbs'],['f','Fat']].map(([k,l])=>`<label>${l}<input data-k="${k}" type="number" inputmode="decimal" min="0" value="${esc(r1(it[k]))}"></label>`).join('')}</div>
-  <div class="note tot" data-t="${i}"></div></div>`;
+  <div class="note tot" data-t="${i}"></div><div data-mic="${i}">${micHTML(it)}</div></div>`;
 }
-function updTot(i){const it=review.items[i],q=num(it.qty),e=document.querySelector(`[data-t="${i}"]`);if(e)e.textContent=`Total: ${fmt(it.cal*q)} kcal · P ${r0(it.p*q)} · C ${r0(it.c*q)} · F ${r0(it.f*q)} g`}
-function openReview(item,{title='Add food',note='',editId=null,meal=null}={}){
+function updTot(i){const it=review.items[i],q=num(it.qty),e=document.querySelector(`[data-t="${i}"]`);if(e)e.textContent=`Total: ${fmt(it.cal*q)} kcal · P ${r0(it.p*q)} · C ${r0(it.c*q)} · F ${r0(it.f*q)} g`;const mc=document.querySelector(`[data-mic="${i}"]`);if(mc){const open=mc.querySelector('details')?.open;mc.innerHTML=micHTML(it);if(open)mc.querySelector('details').open=true}}
+function openReview(items,{title='Add food',note='',editId=null,meal=null,img=''}={}){
   openSheet('');
-  review={items:[{qty:1,serving:'1 serving',cal:0,p:0,c:0,f:0,name:'',...item}],editId};
+  review={items:items.map(x=>({on:true,qty:1,serving:'1 serving',cal:0,p:0,c:0,f:0,name:'',m:null,...x})),editId};
   const m=meal||defMeal();
-  $('#sheetBody').innerHTML=`<h2>${esc(title)}</h2>${note?`<p class="note">${esc(note)}</p>`:''}
-  ${itemRow(review.items[0],0)}
+  $('#sheetBody').innerHTML=`<h2>${esc(title)}</h2>${img?`<img class="ph" src="${img}" alt="">`:''}${note?`<p class="note">${esc(note)}</p>`:''}
+  <div style="display:grid;gap:10px">${review.items.map(itemRow).join('')}</div>
   <label>Meal<select id="mealSel">${MEALS.map(x=>`<option ${x===m?'selected':''}>${x}</option>`).join('')}</select></label>
   <div class="row"><button class="pri" data-x="commit">${editId?'Save':'Add to log'}</button>${editId?'<button class="del" data-x="delete">Delete</button>':''}<button data-x="cancel">Cancel</button></div>`;
-  updTot(0);
+  review.items.forEach((_,i)=>updTot(i));
 }
-const pick=it=>({name:String(it.name).trim().slice(0,80)||'Food',serving:String(it.serving||'').trim().slice(0,60)||'1 serving',qty:num(it.qty)||1,cal:num(it.cal),p:num(it.p),c:num(it.c),f:num(it.f)});
+const pick=it=>({name:String(it.name).trim().slice(0,80)||'Food',serving:String(it.serving||'').trim().slice(0,60)||'1 serving',qty:num(it.qty)||1,cal:num(it.cal),p:num(it.p),c:num(it.c),f:num(it.f),m:cleanM(it.m)});
 function commit(){
-  const it=review.items[0],meal=$('#mealSel').value;
-  if(!String(it.name).trim()){$('.nm').focus();return}
-  const b=pick(it);
-  if(review.editId){const e=day.entries.find(x=>x.id===review.editId);if(e)Object.assign(e,b,{meal})}
-  else day.entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),meal,t:Date.now(),...b});
-  const r={...b};delete r.qty;
-  recents=[r,...recents.filter(x=>x.name.toLowerCase()!==r.name.toLowerCase())].slice(0,24);
+  const meal=$('#mealSel').value,chosen=review.items.filter(x=>x.on!==false&&String(x.name).trim());
+  if(!chosen.length){const n=$('.nm');if(n&&!n.value.trim()){n.focus();return}closeSheet();return}
+  if(review.editId){const e=day.entries.find(x=>x.id===review.editId);if(e)Object.assign(e,pick(chosen[0]),{meal})}
+  else for(const it of chosen)day.entries.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),meal,t:Date.now(),...pick(it)});
+  for(const it of chosen){const b=pick(it);delete b.qty;recents=[b,...recents.filter(x=>x.name.toLowerCase()!==b.name.toLowerCase())].slice(0,24)}
   closeSheet();saveDay();save('recents',{items:recents});
-  renderHero();renderLog();renderRecents();loadWeek();status(`Added to ${meal}.`);
+  renderHero();renderLog();renderNuts();renderRecents();loadWeek();status(`Added to ${meal}.`);
 }
-function del(){day.entries=day.entries.filter(x=>x.id!==review.editId);closeSheet();saveDay();renderHero();renderLog();loadWeek()}
+function del(){day.entries=day.entries.filter(x=>x.id!==review.editId);closeSheet();saveDay();renderHero();renderLog();renderNuts();loadWeek()}
 
-/* Open Food Facts */
+async function getJSON(url,ms=12000){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw Object.assign(new Error('HTTP '+r.status),{status:r.status});return await r.json()}finally{clearTimeout(t)}
+}
+
+/* ---------- Open Food Facts ---------- */
 const OFF='https://world.openfoodfacts.org';
 const FIELDS='code,product_name,brands,serving_size,serving_quantity,nutriments';
+const OFFM={fiber:['fiber',1],sugar:['sugars',1],satfat:['saturated-fat',1],chol:['cholesterol',1e3],sodium:['sodium',1e3],potassium:['potassium',1e3],calcium:['calcium',1e3],iron:['iron',1e3],magnesium:['magnesium',1e3],zinc:['zinc',1e3],vitA:['vitamin-a',1e6],vitC:['vitamin-c',1e3],vitD:['vitamin-d',1e6],b12:['vitamin-b12',1e6],folate:['folates',1e6]};
+function offM(n,suffix,scale=1){const o={};for(const[k,[key,mul]]of Object.entries(OFFM)){const v=n[key+suffix];if(v!=null&&v!==''&&isFinite(+v))o[k]=+v*mul*scale}return Object.keys(o).length?o:null}
 function fromOff(p){
   if(!p)return null;
   const n=p.nutriments||{};
   const k100=n['energy-kcal_100g']!=null?n['energy-kcal_100g']:n.energy_100g!=null?n.energy_100g/4.184:null;
-  const g100=k100!=null?{cal:num(k100),p:num(n.proteins_100g),c:num(n.carbohydrates_100g),f:num(n.fat_100g)}:null;
+  const g100=k100!=null?{cal:num(k100),p:num(n.proteins_100g),c:num(n.carbohydrates_100g),f:num(n.fat_100g),m:offM(n,'_100g')}:null;
   const brand=(p.brands||'').split(',')[0].trim();
   const name=[String(p.product_name||'').trim(),brand].filter(Boolean).join(' · ')||'Unnamed product';
   const sq=num(p.serving_quantity);
-  if(n['energy-kcal_serving']!=null)return{name,g100,serving:String(p.serving_size||'1 serving'),cal:num(n['energy-kcal_serving']),p:num(n.proteins_serving),c:num(n.carbohydrates_serving),f:num(n.fat_serving)};
-  if(g100&&sq){const s=sq/100;return{name,g100,serving:String(p.serving_size||sq+' g'),cal:g100.cal*s,p:g100.p*s,c:g100.c*s,f:g100.f*s}}
-  if(g100)return{name,g100,serving:'100 g',...g100};
+  if(n['energy-kcal_serving']!=null)return{name,g100,serving:String(p.serving_size||'1 serving'),cal:num(n['energy-kcal_serving']),p:num(n.proteins_serving),c:num(n.carbohydrates_serving),f:num(n.fat_serving),m:offM(n,'_serving')||(g100&&sq?scaleM(g100.m,sq/100):null)};
+  if(g100&&sq){const s=sq/100;return{name,g100,serving:String(p.serving_size||sq+' g'),cal:g100.cal*s,p:g100.p*s,c:g100.c*s,f:g100.f*s,m:scaleM(g100.m,s)}}
+  if(g100)return{name,g100,serving:'100 g',cal:g100.cal,p:g100.p,c:g100.c,f:g100.f,m:g100.m};
   return null;
-}
-async function getJSON(url,ms=12000){
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms);
-  try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}
 }
 async function lookup(code){
   code=String(code).replace(/\D/g,'');if(!code)return;
   loading(`Looking up ${code}…`);
+  const tries=[code];if(code.length===12)tries.push('0'+code);if(code.length===13&&code[0]==='0')tries.push(code.slice(1));
   try{
-    const j=await getJSON(`${OFF}/api/v2/product/${code}.json?fields=${FIELDS}`);
+    let it=null;
+    for(const c of tries){const j=await getJSON(`${OFF}/api/v2/product/${c}.json?fields=${FIELDS}`);if(j&&j.status===1){it=fromOff(j.product);if(it)break}}
     if($('#sheet').hidden)return;
-    const it=j&&j.status===1?fromOff(j.product):null;
-    if(it)openReview(it,{title:'Scanned product',note:`Barcode ${code}. Values come from the product label in Open Food Facts; check them against the package.`});
-    else openSheet(`<h2>Product not found</h2><p class="note">Barcode ${esc(code)} isn't in Open Food Facts yet, or has no nutrition data. Search by name or enter it from the label.</p><div class="row"><button class="pri" data-x="manual">Enter manually</button><button data-x="search">Search</button><button data-x="cancel">Close</button></div>`);
+    if(it)openReview([it],{title:'Scanned product',note:`Barcode ${code}. From Open Food Facts; check it against the package.`});
+    else openSheet(`<h2>Product not in the database</h2><p class="note">The barcode read fine (${esc(code)}), but Open Food Facts doesn't have nutrition for it yet. Snap a photo of the nutrition label instead, search by name, or enter it from the label.</p><div class="row"><button class="pri" data-x="snap">Photo of label</button><button data-x="search">Search</button><button data-x="manual">Manual</button></div><button data-x="cancel">Close</button>`);
   }catch(e){if(!$('#sheet').hidden)openSheet(`<h2>Couldn't look that up</h2><p class="note">Check your internet connection and try again.</p><div class="row"><button data-x="cancel">Close</button></div>`)}
 }
 
-/* scanner */
+/* ---------- USDA FoodData Central ---------- */
+const FDCN={'203':'p','205':'c','204':'f','291':'fiber','269':'sugar','606':'satfat','601':'chol','307':'sodium','306':'potassium','301':'calcium','303':'iron','304':'magnesium','309':'zinc','320':'vitA','401':'vitC','328':'vitD','418':'b12','435':'folate'};
+function fromFdc(food){
+  const o={m:{}};let kcal=null,atw=null;
+  for(const n of food.foodNutrients||[]){
+    const num_=String(n.nutrientNumber||''),v=+n.value;if(!isFinite(v))continue;
+    if(num_==='208'&&String(n.unitName).toUpperCase()==='KCAL')kcal=v;
+    else if((num_==='957'||num_==='958')&&atw==null)atw=v;
+    const k=FDCN[num_];if(!k)continue;
+    if(k==='p'||k==='c'||k==='f')o[k]=v;else o.m[k]=v;
+  }
+  const cal=kcal!=null?kcal:atw;if(cal==null)return null;
+  const name=String(food.description||'Food').replace(/\b([A-Z]{2,})\b/g,w=>w[0]+w.slice(1).toLowerCase()).slice(0,80);
+  const g100={cal,p:o.p||0,c:o.c||0,f:o.f||0,m:Object.keys(o.m).length?o.m:null};
+  return{name,serving:'100 g',cal:g100.cal,p:g100.p,c:g100.c,f:g100.f,m:g100.m,g100,src:'USDA'};
+}
+
+/* ---------- barcode scanner (zxing-wasm, files hosted with this app) ---------- */
 let zx=null;
-const loadZX=()=>zx||(zx=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>window.ZXing?res(window.ZXing):rej();s.onerror=()=>{zx=null;rej()};document.head.appendChild(s)}));
-function mkReader(Z){
-  const h=new Map();
-  h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128]);
-  h.set(Z.DecodeHintType.TRY_HARDER,true);
-  return new Z.BrowserMultiFormatReader(h,300);
-}
-function stopCam(){
-  if(reader){try{reader.reset()}catch(e){}reader=null}
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-}
+const loadZX=()=>zx||(zx=new Promise((res,rej)=>{const s=document.createElement('script');s.src='zxing-reader.js';
+  s.onload=()=>{const Z=window.ZXingWASM;if(!Z){rej();return}
+    Z.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith('.wasm')?new URL('zxing_reader.wasm',location.href).href:pre+p},fireImmediately:true});res(Z)};
+  s.onerror=()=>{zx=null;rej()};document.head.appendChild(s)}));
+const RO={formats:['EANUPC','Code128','Code39','ITF'],tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true,maxNumberOfSymbols:1};
+function stopCam(){clearTimeout(scanTimer);scanTimer=0;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 async function openScanner(){
   openSheet(`<h2>Scan a barcode</h2><div class="cam"><video id="vid" playsinline muted autoplay></video></div>
-  <p class="note" id="camMsg">Starting the camera… Hold the barcode inside the box.</p>
+  <p class="note" id="camMsg">Starting the camera…</p>
   <form class="srch" id="codeForm"><input id="codeIn" inputmode="numeric" placeholder="Or type the barcode number" aria-label="Barcode number"><button>Look up</button></form>
-  <div class="row"><button data-x="photo">Use a photo instead</button><button data-x="cancel">Cancel</button></div>`);
+  <div class="row"><button data-x="photo">Take a photo instead</button><button data-x="cancel">Cancel</button></div>`);
+  let Z;
+  try{Z=await loadZX()}catch(e){const m=$('#camMsg');if(m)m.textContent='The scanner didn\'t load. Check your connection, or type the number.';return}
   try{
-    const Z=await loadZX();
-    if(!$('#vid'))return;
-    reader=mkReader(Z);
-    await reader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},$('#vid'),(res)=>{
-      if(res&&reader){const code=res.getText();stopCam();if(navigator.vibrate)navigator.vibrate(60);lookup(code)}
-    });
-    const m=$('#camMsg');if(m)m.textContent='Hold the barcode inside the box.';
+    stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    const v=$('#vid');if(!v){stopCam();return}
+    v.srcObject=stream;await v.play().catch(()=>{});
+    const tr=stream.getVideoTracks()[0];
+    try{const cap=tr.getCapabilities?tr.getCapabilities():{};if(cap.focusMode&&cap.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+    const m=$('#camMsg');if(m)m.textContent='Hold the barcode flat inside the box, about 6 inches away. Fill the box and keep it in good light.';
+    const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});let n=0;
+    const tick=async()=>{
+      if(!stream||!v.videoWidth){if(stream)scanTimer=setTimeout(tick,150);return}
+      const W=v.videoWidth,H=v.videoHeight,full=n++%3===2;
+      const sx=full?0:W*.04,sy=full?0:H*.22,sw=full?W:W*.92,sh=full?H:H*.56;
+      const sc=Math.min(1,1280/sw);cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);
+      ctx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+      try{const r=await Z.readBarcodes(ctx.getImageData(0,0,cv.width,cv.height),RO);
+        const hit=r.find(x=>x.isValid&&x.text);
+        if(hit&&stream){stopCam();if(navigator.vibrate)navigator.vibrate(60);lookup(hit.text);return}}catch(e){}
+      if(stream)scanTimer=setTimeout(tick,120);
+    };
+    tick();
   }catch(e){
-    stopCam();
-    const m=$('#camMsg');
-    if(m)m.textContent=e&&e.name==='NotAllowedError'?'Camera access was blocked. Allow it in your browser settings, or use a photo or type the number.':'The live camera isn\'t available here. Use a photo or type the number.';
+    stopCam();const m=$('#camMsg');
+    if(m)m.textContent=e&&e.name==='NotAllowedError'?'Camera access is blocked. In Safari, tap aA → Website Settings → Camera → Allow. Or take a photo, or type the number.':'The live camera isn\'t available here. Take a photo or type the number.';
   }
 }
 async function scanPhoto(f){
   loading('Reading the barcode…');
-  const url=URL.createObjectURL(f);
   try{
     const Z=await loadZX();
-    const res=await mkReader(Z).decodeFromImageUrl(url);
-    lookup(res.getText());
+    let r=await Z.readBarcodes(f,RO);
+    if(!r.some(x=>x.isValid)){const b=await shrink(f,1400);r=await Z.readBarcodes(b,RO)}
+    const hit=r.find(x=>x.isValid&&x.text);
+    if(hit){lookup(hit.text);return}
+    throw 0;
   }catch(e){
-    if(!$('#sheet').hidden)openSheet(`<h2>No barcode found</h2><p class="note">Try a sharper, closer photo with the whole barcode in frame, or type the number printed under it.</p><div class="row"><button class="pri" data-x="scan">Try again</button><button data-x="cancel">Close</button></div>`);
-  }finally{URL.revokeObjectURL(url)}
+    if(!$('#sheet').hidden)openSheet(`<h2>No barcode found</h2><p class="note">Get closer so the barcode fills most of the photo, hold it flat, and avoid glare. Or type the number printed under the bars.</p><div class="row"><button class="pri" data-x="scan">Try again</button><button data-x="cancel">Close</button></div>`);
+  }
 }
 
-/* search */
-function resRow(it,i){return `<button data-r="${i}"><span>${esc(it.name)}<small>${esc(it.serving)}${it.src?' · '+esc(it.src):''}</small></span><span>${fmt(it.cal)}</span></button>`}
-let results=[];
+/* ---------- Claude food photos ---------- */
+async function shrink(file,max){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');
+    cv.width=Math.round(img.naturalWidth*s);cv.height=Math.round(img.naturalHeight*s);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.85));
+  }finally{URL.revokeObjectURL(url)}
+}
+const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result));r.onerror=rej;r.readAsDataURL(b)});
+const SCHEMA=`Reply with JSON only, no prose and no code fences, in this shape:
+{"items":[{"name":string,"serving":string,"cal":number,"p":number,"c":number,"f":number,"m":{"fiber":g,"sugar":g,"satfat":g,"chol":mg,"sodium":mg,"potassium":mg,"calcium":mg,"iron":mg,"magnesium":mg,"zinc":mg,"vitA":µg RAE,"vitC":mg,"vitD":µg,"b12":µg,"folate":µg DFE}}],"note":string}
+All numbers are for ONE serving exactly as written in "serving", which must state an amount in grams or ounces (e.g. "1 cup cooked (185 g)"). cal is kcal; p, c and f are grams of protein, total carbohydrate and fat. Base values on USDA data or the product label. "note" is one short sentence on what is most uncertain (hidden oil, sauces, portion size), or "".`;
+async function claude(content){
+  if(!keys.anthropic)throw Object.assign(new Error('nokey'),{nokey:1});
+  aiCtl=new AbortController();
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:aiCtl.signal,headers:{'content-type':'application/json','x-api-key':keys.anthropic,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:2500,messages:[{role:'user',content}]})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw Object.assign(new Error((j.error&&j.error.message)||('HTTP '+r.status)),{status:r.status});
+  const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+}
+function aiFail(e){
+  if(e&&e.name==='AbortError')return;
+  aiCtl=null;
+  if(e&&e.nokey){openKeySheet();return}
+  const msg=e&&e.status===401?'The API key was rejected. Check it under Settings.':e&&e.status===429?'Too many requests right now. Wait a minute and try again.':e&&(e.status===400||e.status===402)&&/credit|billing/i.test(e.message)?'The API account is out of credit. Add credit at console.anthropic.com.':e instanceof SyntaxError?'The answer came back garbled. Try again.':'That didn\'t work. Check your connection and try again.';
+  openSheet(`<h2>Couldn't estimate that</h2><p class="note">${esc(msg)}</p><div class="row"><button data-x="cancel">Close</button></div>`);
+}
+function openKeySheet(){openSheet(`<h2>Food photos need a key</h2><p class="note">Photo estimates are done by Claude through an Anthropic API key. Create one at console.anthropic.com → API keys, add a few dollars of credit, then paste it in Settings at the bottom of this page. Each photo costs about a cent or two.</p><div class="row"><button class="pri" data-x="gokeys">Go to Settings</button><button data-x="cancel">Close</button></div>`)}
+function showAI(v,img){
+  if($('#sheet').hidden)return;aiCtl=null;
+  const items=(v&&Array.isArray(v.items)?v.items:[]).map(x=>({name:String(x.name||'Food'),serving:String(x.serving||'1 serving'),cal:num(x.cal),p:num(x.p),c:num(x.c),f:num(x.f),m:cleanM(x.m)}));
+  if(!items.length){openSheet(`<h2>No food found</h2><p class="note">${esc((v&&v.note)||'Try another photo with the food in clear view.')}</p><div class="row"><button data-x="cancel">Close</button></div>`);return}
+  openReview(items,{title:'Here\'s my estimate',note:((v.note?v.note+' ':'')+'Adjust servings if the portion looks off.'),img});
+}
+async function snapFood(f){
+  loading('Looking at your food…');
+  try{
+    const b=await shrink(f,1280),url=await toB64(b),data=url.split(',')[1];
+    const v=await claude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:'Identify each distinct food and drink in this photo and estimate the portion actually visible. If the photo shows a Nutrition Facts label, read it exactly instead and return one item with the label\'s serving size.\n\n'+SCHEMA}]);
+    showAI(v,url);
+  }catch(e){aiFail(e)}
+}
+async function describe(){
+  const t=$('#desc').value.trim();if(!t)return;
+  loading('Working out the numbers…');
+  try{showAI(await claude([{type:'text',text:`The user ate this: """${t.slice(0,600)}""". Break it into separate items with the portions described; if a portion isn't stated, assume a typical one and say so in "serving".\n\n${SCHEMA}`}]),'')}
+  catch(e){aiFail(e)}
+}
+
+/* ---------- search ---------- */
+function hitRow(it,i){const mi=it.m?' · has vitamins':'';return `<button data-r="${i}"><span>${esc(it.name)}<small>${esc(it.serving)} · ${esc(it.src||'')}${mi}</small></span><span>${fmt(it.cal)}</span></button>`}
+let hits=[];
 function openSearch(q=''){
   openSheet(`<h2>Search food</h2><form class="srch" id="sForm"><input id="sIn" type="search" placeholder="e.g. chicken breast, Chobani" value="${esc(q)}" aria-label="Search food" enterkeyhint="search"><button class="pri">Search</button></form>
-  <div class="res" id="res"></div><p class="note" id="sMsg">Common foods show as you type. Tap Search to look up brands too.</p>
+  <div class="hits" id="hits"></div><p class="note" id="sMsg">Quick matches show as you type. Tap Search for USDA foods (with vitamins and minerals) and brand-name products.</p>
+  ${keys.anthropic?'<button data-x="describe-open">Describe a meal instead</button>':''}
   <div class="row"><button data-x="cancel">Close</button></div>`);
   showLocal(q);setTimeout(()=>$('#sIn')?.focus(),50);
 }
 function showLocal(q){
   const t=q.trim().toLowerCase();
-  results=t?COMMON.filter(x=>x.name.toLowerCase().includes(t)):COMMON.slice(0,8);
   const rec=t?recents.filter(x=>x.name.toLowerCase().includes(t)).map(x=>({...x,src:'Recent'})):[];
-  results=[...rec,...results].slice(0,20);
-  $('#res').innerHTML=results.map(resRow).join('');
+  hits=[...rec,...(t?COMMON.filter(x=>x.name.toLowerCase().includes(t)):COMMON.slice(0,6))].slice(0,12);
+  $('#hits').innerHTML=hits.map(hitRow).join('');
 }
-async function searchOff(q){
+async function runSearch(q){
   q=q.trim();if(!q)return;
-  showLocal(q);
-  const msg=$('#sMsg');msg.textContent='Searching brands…';
-  try{
-    const j=await getJSON(`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=${FIELDS}`,15000);
-    if(!$('#res'))return;
-    const more=(j.products||[]).map(fromOff).filter(Boolean).map(x=>({...x,src:'Open Food Facts'}));
-    const start=results.length;results=results.concat(more);
-    $('#res').insertAdjacentHTML('beforeend',more.map((x,i)=>resRow(x,start+i)).join(''));
-    msg.textContent=more.length?'':'No branded matches. Try fewer words.';
-  }catch(e){if($('#sMsg'))$('#sMsg').textContent='Brand search didn\'t respond. Check your connection, or try again in a minute.'}
+  showLocal(q);const msg=$('#sMsg');msg.textContent='Searching USDA and brands…';
+  const key=keys.usda||'DEMO_KEY';
+  const [u,o]=await Promise.allSettled([
+    getJSON(`https://api.nal.usda.gov/fdc/v1/foods/search?api_key=${encodeURIComponent(key)}&query=${encodeURIComponent(q)}&dataType=Foundation,SR%20Legacy&pageSize=12`,15000),
+    getJSON(`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=15&fields=${FIELDS}`,15000)]);
+  if(!$('#hits'))return;
+  const usda=u.status==='fulfilled'?(u.value.foods||[]).map(fromFdc).filter(Boolean):[];
+  const off=o.status==='fulfilled'?(o.value.products||[]).map(fromOff).filter(Boolean).map(x=>({...x,src:'Open Food Facts'})):[];
+  const start=hits.length;hits=hits.concat(usda,off);
+  $('#hits').insertAdjacentHTML('beforeend',usda.concat(off).map((x,i)=>hitRow(x,start+i)).join(''));
+  const probs=[];
+  if(u.status==='rejected')probs.push(u.reason&&u.reason.status===429?'USDA search hit its hourly limit (add a free personal key in Settings)':'USDA search didn\'t respond');
+  if(o.status==='rejected')probs.push('brand search didn\'t respond');
+  msg.textContent=probs.length?probs.join('; ')+'.':(usda.length+off.length?'USDA results are per 100 g; enter your grams when adding.':'No matches. Try fewer or simpler words.');
 }
 
-/* backup */
+/* ---------- backup ---------- */
 function exportData(){
-  const out={app:'fuel-log',v:1,exported:new Date().toISOString(),goals,recents,days:{}};
+  const out={app:'fuel-log',v:2,exported:new Date().toISOString(),goals,recents,profile,weights,days:{}};
   for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(LS+'day-'))out.days[k.slice(LS.length+4)]=load(k.slice(LS.length))}
   const blob=new Blob([JSON.stringify(out)],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download=`fuel-log-backup-${ymd(new Date())}.json`;document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
-  status('Backup exported.');
+  status('Backup exported. API keys aren\'t included.');
 }
 async function importData(f){
   try{
@@ -402,28 +639,35 @@ async function importData(f){
     if(!d||d.app!=='fuel-log'||typeof d.days!=='object')throw 0;
     for(const[k,v]of Object.entries(d.days)){if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&Array.isArray(v.entries))save('day-'+k,v)}
     if(d.goals)save('goals',d.goals);if(Array.isArray(d.recents))save('recents',{items:d.recents});
+    if(d.profile)save('profile',d.profile);if(Array.isArray(d.weights))save('weights',{items:d.weights});
     init();status(`Imported ${Object.keys(d.days).length} days.`);
   }catch(e){status('That file isn\'t a Fuel log backup.')}
 }
 
-/* events */
+/* ---------- events ---------- */
+$('#bSnap').onclick=()=>{if(!keys.anthropic){openKeySheet();return}$('#foodCam').click()};
 $('#bScan').onclick=openScanner;
 $('#bSearch').onclick=()=>openSearch();
-$('#bManual').onclick=()=>openReview({},{title:'Add manually'});
+$('#bManual').onclick=()=>openReview([{}],{title:'Add manually'});
 $('#bExport').onclick=exportData;
 $('#bImport').onclick=()=>$('#impFile').click();
 $('#impFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importData(f)});
 $('#photo').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)scanPhoto(f)});
+$('#foodCam').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)snapFood(f)});
 $('#sheetBody').addEventListener('click',e=>{
   const r=e.target.closest('[data-r]');
-  if(r){const it=results[+r.dataset.r];if(it)openReview({...it},{title:'Add food',note:it.src==='Open Food Facts'?'Values from Open Food Facts; check them against the label.':''});return}
+  if(r){const it=hits[+r.dataset.r];if(it)openReview([{...it}],{title:'Add food',note:it.src==='USDA'?'USDA values per 100 g. Enter grams, or change servings.':it.src==='Open Food Facts'?'From Open Food Facts; check it against the label.':''});return}
   const x=e.target.closest('[data-x]');if(!x)return;
-  ({cancel:closeSheet,commit,delete:del,scan:openScanner,search:()=>openSearch(),manual:()=>openReview({},{title:'Add manually'}),photo:()=>{stopCam();$('#photo').click()}})[x.dataset.x]?.();
+  ({cancel:closeSheet,commit,delete:del,describe,scan:openScanner,search:()=>openSearch(),manual:()=>openReview([{}],{title:'Add manually'}),
+    snap:()=>{closeSheet();$('#bSnap').click()},photo:()=>{stopCam();$('#photo').click()},
+    gokeys:()=>{closeSheet();$('#kAI').scrollIntoView({behavior:'smooth',block:'center'});$('#kAI').focus()},
+    'describe-open':()=>openSheet(`<h2>Describe what you ate</h2><textarea id="desc" placeholder="2 scrambled eggs, 1 slice sourdough with butter, black coffee"></textarea><div class="row"><button class="pri" data-x="describe">Get macros</button><button data-x="cancel">Cancel</button></div>`)
+  })[x.dataset.x]?.();
 });
 $('#sheetBody').addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='codeForm'){const c=$('#codeIn').value;stopCam();lookup(c)}
-  if(e.target.id==='sForm'){$('#sIn').blur();searchOff($('#sIn').value)}
+  if(e.target.id==='sForm'){$('#sIn').blur();runSearch($('#sIn').value)}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
@@ -433,31 +677,45 @@ $('#sheetBody').addEventListener('input',e=>{
   const i=+row.dataset.i,it=review.items[i];
   if(k==='grams'){
     const g=num(e.target.value);if(!g||!it.g100)return;
-    const s=g/100;Object.assign(it,{serving:r1(g)+' g',qty:1,cal:it.g100.cal*s,p:it.g100.p*s,c:it.g100.c*s,f:it.g100.f*s});
+    const s=g/100;Object.assign(it,{serving:r1(g)+' g',qty:1,cal:it.g100.cal*s,p:it.g100.p*s,c:it.g100.c*s,f:it.g100.f*s,m:scaleM(it.g100.m,s)});
     for(const kk of['serving','qty','cal','p','c','f']){const inp=row.querySelector(`[data-k="${kk}"]`);if(inp)inp.value=kk==='serving'?it.serving:r1(it[kk])}
-  }else it[k]=(k==='name'||k==='serving')?e.target.value:num(e.target.value);
+  }else if(k==='on')it.on=e.target.checked;
+  else it[k]=(k==='name'||k==='serving')?e.target.value:num(e.target.value);
   updTot(i);
 });
 $('#log').addEventListener('click',e=>{
   const b=e.target.closest('.ent');if(!b)return;
   const en=day.entries.find(x=>x.id===b.dataset.id);if(!en)return;
-  openReview({...en},{title:'Edit entry',editId:en.id,meal:en.meal});
+  openReview([{...en}],{title:'Edit entry',editId:en.id,meal:en.meal});
 });
-$('#recents').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)openReview({...recents[+b.dataset.i]},{title:'Quick add'})});
+$('#recents').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)openReview([{...recents[+b.dataset.i]}],{title:'Quick add'})});
 const shift=n=>{const d=parse(cur);d.setDate(d.getDate()+n);const t=ymd(new Date()),k=ymd(d);cur=k>t?t:k;loadDay()};
 $('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
 $('#gform').addEventListener('submit',e=>{
   e.preventDefault();
   goals={cal:num($('#gcal').value)||2200,p:num($('#gp').value),c:num($('#gc').value),f:num($('#gf').value)};
-  if(save('goals',goals))status('Goals saved.');renderHero();loadWeek();
+  if(save('goals',goals))status('Goals saved.');renderHero();renderNuts();loadWeek();
 });
+for(const id of['pSex','pAge','pAct','pFt','pIn','pGoal','pDate'])$('#'+id).addEventListener('input',readProfile);
+$('#pWt').addEventListener('input',calcPlan);
+$('#bApply').onclick=()=>{if(!plan)return;goals={...plan};save('goals',goals);renderGoals();renderHero();renderNuts();loadWeek();status(`Daily goal set to ${fmt(goals.cal)} kcal.`);window.scrollTo({top:0,behavior:'smooth'})};
+$('#wForm').addEventListener('submit',e=>{
+  e.preventDefault();const lb=num($('#wIn').value);if(lb<50||lb>1000)return;
+  const d=ymd(new Date());weights=weights.filter(w=>w.d!==d).concat({d,lb}).sort((a,b)=>a.d<b.d?-1:1);
+  save('weights',{items:weights});$('#wIn').value='';$('#pWt').value=lb;calcPlan();renderWeights();status(`Logged ${r1(lb)} lb.`);
+});
+$('#bKeys').onclick=()=>{keys={anthropic:$('#kAI').value.trim(),usda:$('#kUSDA').value.trim()};save('keys',keys);status('Settings saved.')};
 let lastToday=ymd(new Date());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCam();return}const t=ymd(new Date());if(t!==lastToday){if(cur===lastToday)cur=t;lastToday=t;loadDay()}});
 
 function init(){
   const g=load('goals');if(g)goals={...goals,...g};
   const r=load('recents');recents=r&&Array.isArray(r.items)?r.items:[];
-  renderGoals();renderRecents();loadDay();
+  const p=load('profile');if(p)profile={...profile,...p};
+  const w=load('weights');weights=w&&Array.isArray(w.items)?w.items:[];
+  const k=load('keys');if(k)keys={...keys,...k};
+  $('#kAI').value=keys.anthropic||'';$('#kUSDA').value=keys.usda||'';
+  renderGoals();renderRecents();renderProfile();renderWeights();loadDay();
 }
 init();
 }
