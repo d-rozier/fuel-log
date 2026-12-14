@@ -76,7 +76,7 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 .chip b{color:var(--acc);margin-inline-end:4px}
 </style>
 <section class="wrap">
-  <div class="acts"><button class="pri" id="bScan" style="grid-column:1/-1">Scan barcode</button><button id="bSearch">Search food</button><button id="bManual">Manual entry</button><button id="bSnap" hidden></button></div>
+  <div class="acts"><button class="pri" id="bSnap">Photo of food</button><button class="pri" id="bScan">Scan barcode</button><button id="bSearch">Search food</button><button id="bManual">Manual entry</button></div>
   <p id="status" role="status"></p>
   <div id="recWrap" hidden><h2 class="sec" style="margin-top:8px;font-size:18px">Quick add</h2><div class="recents" id="recents"></div></div>
 </section>
@@ -170,7 +170,8 @@ h2.sec{font-size:22px;margin:26px 0 10px}
 
   <h2 class="sec">Settings</h2>
   <div class="plan">
-    <input id="kAI" type="hidden">
+    <label>Google Gemini API key, for food photos<input id="kAI" type="password" autocomplete="off" placeholder="AIza…"></label>
+    <p class="note">Food photos are estimated by Google's Gemini. Get a free key at <a href="https://aistudio.google.com/apikey" style="color:var(--acc)">aistudio.google.com/apikey</a>: sign in with a Google account, tap Create API key, and paste it here. No credit card is needed, and the free tier easily covers daily meal logging. On the free tier Google may use the photos to improve its products. The key is stored on this phone only.</p>
     <label>USDA FoodData Central key (optional)<input id="kUSDA" type="password" autocomplete="off" placeholder="Leave blank to use the shared demo key"></label>
     <p class="note">USDA search gives full vitamin and mineral data. The shared demo key allows about 30 searches an hour; a free personal key from <a href="https://fdc.nal.usda.gov/api-key-signup" style="color:var(--acc)">fdc.nal.usda.gov</a> removes that limit.</p>
     <button class="pri" id="bKeys">Save settings</button>
@@ -180,7 +181,7 @@ h2.sec{font-size:22px;margin:26px 0 10px}
   <p class="note">Your log is saved on this phone only, in this browser. Export a backup now and then so you don't lose it.</p>
   <div class="row" style="margin-top:10px"><button id="bExport">Export backup</button><button id="bImport">Import backup</button></div>
   <input type="file" id="impFile" accept="application/json,.json" hidden>
-  <p class="foot">Nutrition comes from the USDA FoodData Central database and <a href="https://world.openfoodfacts.org">Open Food Facts</a> (crowd-sourced). Calorie targets use the Mifflin-St Jeor equation. All of it is approximate and not medical advice.</p>
+  <p class="foot">Nutrition comes from the USDA FoodData Central database, <a href="https://world.openfoodfacts.org">Open Food Facts</a> (crowd-sourced) and, for photos, Gemini's estimates. Calorie targets use the Mifflin-St Jeor equation. All of it is approximate and not medical advice.</p>
 </section>
 
 <style>
@@ -231,7 +232,7 @@ const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:0};
 const fmt=n=>r0(n).toLocaleString();
 const LS='fuel:';
 let cur=ymd(new Date()),goals={cal:2200,p:170,c:220,f:70},day={entries:[]},recents=[],review=null,stream=null,scanTimer=0,aiCtl=null;
-let profile={sex:'m',age:'',act:'1.375',ft:'',in:'',goal:'',date:''},weights=[],keys={anthropic:'',usda:''};
+let profile={sex:'m',age:'',act:'1.375',ft:'',in:'',goal:'',date:''},weights=[],keys={gemini:'',usda:''};
 
 /* nutrients: key, label, unit, group */
 const NUT=[['fiber','Fiber','g','General'],['sugar','Sugars','g','General'],['satfat','Saturated fat','g','General'],['chol','Cholesterol','mg','General'],
@@ -301,7 +302,7 @@ function renderLog(){
 function renderNuts(){
   const T=targets(),sum={},n=day.entries.length,withM=day.entries.filter(hasM);
   for(const e of withM)for(const k of NK)if(e.m[k]!=null)sum[k]=(sum[k]||0)+e.m[k]*(e.qty||1);
-  $('#nutNote').textContent=!n?'Log some food to see your vitamins and minerals.':withM.length===n?`Totals from all ${n} foods logged.`:`Totals from ${withM.length} of ${n} foods. The rest have no vitamin or mineral data. USDA search results include it; the common-foods list and some packaged foods don't.`;
+  $('#nutNote').textContent=!n?'Log some food to see your vitamins and minerals.':withM.length===n?`Totals from all ${n} foods logged.`:`Totals from ${withM.length} of ${n} foods. The rest have no vitamin or mineral data. USDA search results and food photos include it; the common-foods list and some packaged foods don't.`;
   let g='';
   $('#nuts').innerHTML=NUT.map(([k,l,u,grp])=>{
     const v=sum[k]||0,t=T[k].t,lim=T[k].lim,pct=t?v/t*100:0;
@@ -460,7 +461,7 @@ async function lookup(code){
     for(const c of tries){const j=await getJSON(`${OFF}/api/v2/product/${c}.json?fields=${FIELDS}`);if(j&&j.status===1){it=fromOff(j.product);if(it)break}}
     if($('#sheet').hidden)return;
     if(it)openReview([it],{title:'Scanned product',note:`Barcode ${code}. From Open Food Facts; check it against the package.`});
-    else openSheet(`<h2>Product not in the database</h2><p class="note">The barcode read fine (${esc(code)}), but Open Food Facts doesn't have nutrition for it yet. Search by name, or enter it from the label.</p><div class="row"><button class="pri" data-x="search">Search</button><button data-x="manual">Manual</button></div><button data-x="cancel">Close</button>`);
+    else openSheet(`<h2>Product not in the database</h2><p class="note">The barcode read fine (${esc(code)}), but Open Food Facts doesn't have nutrition for it yet. Snap a photo of the nutrition label instead, search by name, or enter it from the label.</p><div class="row"><button class="pri" data-x="snap">Photo of label</button><button data-x="search">Search</button><button data-x="manual">Manual</button></div><button data-x="cancel">Close</button>`);
   }catch(e){if(!$('#sheet').hidden)openSheet(`<h2>Couldn't look that up</h2><p class="note">Check your internet connection and try again.</p><div class="row"><button data-x="cancel">Close</button></div>`)}
 }
 
@@ -550,24 +551,31 @@ const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res
 const SCHEMA=`Reply with JSON only, no prose and no code fences, in this shape:
 {"items":[{"name":string,"serving":string,"cal":number,"p":number,"c":number,"f":number,"m":{"fiber":g,"sugar":g,"satfat":g,"chol":mg,"sodium":mg,"potassium":mg,"calcium":mg,"iron":mg,"magnesium":mg,"zinc":mg,"vitA":µg RAE,"vitC":mg,"vitD":µg,"b12":µg,"folate":µg DFE}}],"note":string}
 All numbers are for ONE serving exactly as written in "serving", which must state an amount in grams or ounces (e.g. "1 cup cooked (185 g)"). cal is kcal; p, c and f are grams of protein, total carbohydrate and fat. Base values on USDA data or the product label. "note" is one short sentence on what is most uncertain (hidden oil, sauces, portion size), or "".`;
-async function claude(content){
-  if(!keys.anthropic)throw Object.assign(new Error('nokey'),{nokey:1});
+const GEM_MODELS=['gemini-flash-latest','gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
+async function claude(parts){
+  if(!keys.gemini)throw Object.assign(new Error('nokey'),{nokey:1});
   aiCtl=new AbortController();
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:aiCtl.signal,headers:{'content-type':'application/json','x-api-key':keys.anthropic,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:2500,messages:[{role:'user',content}]})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Object.assign(new Error((j.error&&j.error.message)||('HTTP '+r.status)),{status:r.status});
-  const t=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
-  return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+  let last;
+  for(const model of GEM_MODELS){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(keys.gemini)}`,{method:'POST',signal:aiCtl.signal,headers:{'content-type':'application/json'},
+      body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){last=Object.assign(new Error((j.error&&j.error.message)||('HTTP '+r.status)),{status:r.status});if(r.status===404||r.status===429)continue;throw last}
+    const c=(j.candidates||[])[0];
+    if(!c||!c.content){throw Object.assign(new Error('blocked'),{blocked:1})}
+    const t=(c.content.parts||[]).map(p=>p.text||'').join('');
+    return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+  }
+  throw last;
 }
 function aiFail(e){
   if(e&&e.name==='AbortError')return;
   aiCtl=null;
   if(e&&e.nokey){openKeySheet();return}
-  const msg=e&&e.status===401?'The API key was rejected. Check it under Settings.':e&&e.status===429?'Too many requests right now. Wait a minute and try again.':e&&(e.status===400||e.status===402)&&/credit|billing/i.test(e.message)?'The API account is out of credit. Add credit at console.anthropic.com.':e instanceof SyntaxError?'The answer came back garbled. Try again.':'That didn\'t work. Check your connection and try again.';
+  const msg=e&&(e.status===401||e.status===403||/API.key/i.test(e.message||''))?'The Gemini key was rejected. Check it under Settings.':e&&e.status===429?'The free Gemini limit was reached for now. Wait a minute and try again.':e&&e.blocked?'Gemini declined to read that photo. Try another angle.':e instanceof SyntaxError?'The answer came back garbled. Try again.':'That didn\'t work. Check your connection and try again.';
   openSheet(`<h2>Couldn't estimate that</h2><p class="note">${esc(msg)}</p><div class="row"><button data-x="cancel">Close</button></div>`);
 }
-function openKeySheet(){openSheet(`<h2>Food photos need a key</h2><p class="note">Photo estimates are done by Claude through an Anthropic API key. Create one at console.anthropic.com → API keys, add a few dollars of credit, then paste it in Settings at the bottom of this page. Each photo costs about a cent or two.</p><div class="row"><button class="pri" data-x="gokeys">Go to Settings</button><button data-x="cancel">Close</button></div>`)}
+function openKeySheet(){openSheet(`<h2>Food photos need a free key</h2><p class="note">Photo estimates are done by Google's Gemini. Get a free key at aistudio.google.com/apikey (sign in with Google, tap Create API key, no credit card), then paste it in Settings at the bottom of this page.</p><div class="row"><button class="pri" data-x="gokeys">Go to Settings</button><button data-x="cancel">Close</button></div>`)}
 function showAI(v,img){
   if($('#sheet').hidden)return;aiCtl=null;
   const items=(v&&Array.isArray(v.items)?v.items:[]).map(x=>({name:String(x.name||'Food'),serving:String(x.serving||'1 serving'),cal:num(x.cal),p:num(x.p),c:num(x.c),f:num(x.f),m:cleanM(x.m)}));
@@ -578,14 +586,14 @@ async function snapFood(f){
   loading('Looking at your food…');
   try{
     const b=await shrink(f,1280),url=await toB64(b),data=url.split(',')[1];
-    const v=await claude([{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:'Identify each distinct food and drink in this photo and estimate the portion actually visible. If the photo shows a Nutrition Facts label, read it exactly instead and return one item with the label\'s serving size.\n\n'+SCHEMA}]);
+    const v=await claude([{inlineData:{mimeType:'image/jpeg',data}},{text:'Identify each distinct food and drink in this photo and estimate the portion actually visible. If the photo shows a Nutrition Facts label, read it exactly instead and return one item with the label\'s serving size.\n\n'+SCHEMA}]);
     showAI(v,url);
   }catch(e){aiFail(e)}
 }
 async function describe(){
   const t=$('#desc').value.trim();if(!t)return;
   loading('Working out the numbers…');
-  try{showAI(await claude([{type:'text',text:`The user ate this: """${t.slice(0,600)}""". Break it into separate items with the portions described; if a portion isn't stated, assume a typical one and say so in "serving".\n\n${SCHEMA}`}]),'')}
+  try{showAI(await claude([{text:`The user ate this: """${t.slice(0,600)}""". Break it into separate items with the portions described; if a portion isn't stated, assume a typical one and say so in "serving".\n\n${SCHEMA}`}]),'')}
   catch(e){aiFail(e)}
 }
 
@@ -595,7 +603,7 @@ let hits=[];
 function openSearch(q=''){
   openSheet(`<h2>Search food</h2><form class="srch" id="sForm"><input id="sIn" type="search" placeholder="e.g. chicken breast, Chobani" value="${esc(q)}" aria-label="Search food" enterkeyhint="search"><button class="pri">Search</button></form>
   <div class="hits" id="hits"></div><p class="note" id="sMsg">Quick matches show as you type. Tap Search for USDA foods (with vitamins and minerals) and brand-name products.</p>
-  ${keys.anthropic?'<button data-x="describe-open">Describe a meal instead</button>':''}
+  ${keys.gemini?'<button data-x="describe-open">Describe a meal instead</button>':''}
   <div class="row"><button data-x="cancel">Close</button></div>`);
   showLocal(q);setTimeout(()=>$('#sIn')?.focus(),50);
 }
@@ -644,7 +652,7 @@ async function importData(f){
 }
 
 /* ---------- events ---------- */
-$('#bSnap').onclick=()=>{if(!keys.anthropic){openKeySheet();return}$('#foodCam').click()};
+$('#bSnap').onclick=()=>{if(!keys.gemini){openKeySheet();return}$('#foodCam').click()};
 $('#bScan').onclick=openScanner;
 $('#bSearch').onclick=()=>openSearch();
 $('#bManual').onclick=()=>openReview([{}],{title:'Add manually'});
@@ -703,7 +711,7 @@ $('#wForm').addEventListener('submit',e=>{
   const d=ymd(new Date());weights=weights.filter(w=>w.d!==d).concat({d,lb}).sort((a,b)=>a.d<b.d?-1:1);
   save('weights',{items:weights});$('#wIn').value='';$('#pWt').value=lb;calcPlan();renderWeights();status(`Logged ${r1(lb)} lb.`);
 });
-$('#bKeys').onclick=()=>{keys={anthropic:'',usda:$('#kUSDA').value.trim()};save('keys',keys);status('Settings saved.')};
+$('#bKeys').onclick=()=>{keys={gemini:$('#kAI').value.trim(),usda:$('#kUSDA').value.trim()};save('keys',keys);status('Settings saved.')};
 let lastToday=ymd(new Date());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCam();return}const t=ymd(new Date());if(t!==lastToday){if(cur===lastToday)cur=t;lastToday=t;loadDay()}});
 
@@ -712,8 +720,8 @@ function init(){
   const r=load('recents');recents=r&&Array.isArray(r.items)?r.items:[];
   const p=load('profile');if(p)profile={...profile,...p};
   const w=load('weights');weights=w&&Array.isArray(w.items)?w.items:[];
-  const k=load('keys');if(k)keys={...keys,...k};keys.anthropic='';save('keys',keys);
-  $('#kAI').value=keys.anthropic||'';$('#kUSDA').value=keys.usda||'';
+  const k=load('keys');if(k)keys={usda:k.usda||'',gemini:k.gemini||''};
+  $('#kAI').value=keys.gemini||'';$('#kUSDA').value=keys.usda||'';
   renderGoals();renderRecents();renderProfile();renderWeights();loadDay();
 }
 init();
