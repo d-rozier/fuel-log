@@ -120,6 +120,15 @@ h1.tt{font-size:30px;font-weight:800;padding:calc(18px + env(safe-area-inset-top
 .tabbar button{background:none;border-radius:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);min-height:50px}
 .tabbar button[aria-current=page]{color:var(--acc)}
 .tabbar .plus{justify-self:center;margin-top:-26px;width:62px;height:62px;min-height:62px;border-radius:31px;background:var(--grad);color:#fff;padding:0;justify-content:center;box-shadow:0 6px 20px rgba(109,93,252,.45)}
+.card[hidden]{display:none}
+.pace{border:1px solid #3a3470}
+.al{display:grid;grid-template-columns:10px minmax(0,1fr);gap:10px;align-items:start}
+.al .dot{width:10px;height:10px;border-radius:5px;margin-top:6px}
+.al b{font-weight:600}.al p{margin:0;color:#a9aac0;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tags span{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card2);color:#c9c9ff}
+.wk{display:grid;gap:3px;font-size:14px}.wk .ch span:last-child{font-size:13px;font-weight:600}
+.wk .bar2{height:8px;border-radius:5px;background:var(--card2);overflow:hidden}.wk .bar2 i{display:block;height:100%;border-radius:5px}
 #addMenu{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:8;display:flex;align-items:flex-end;justify-content:center}
 #addMenu[hidden]{display:none}
 #addMenu .panel2{background:var(--bg);border-top:1px solid var(--line);width:100%;max-width:680px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px}
@@ -136,8 +145,10 @@ h1.tt{font-size:30px;font-weight:800;padding:calc(18px + env(safe-area-inset-top
   <div class="calcard">
     <div class="calrow"><div><small id="leftl">Calories left</small><br><b id="left">2,200</b></div><small style="text-align:end"><span id="eaten">0</span> eaten<br>of <span id="goal">2,200</span></small></div>
     <div class="calbar"><i id="calfill" style="width:0"></i></div>
+    <small id="paceLine" style="font-size:12px;opacity:.92"></small>
   </div>
   <div class="rings" id="macros"></div>
+  <div class="card pace" id="pace" hidden></div>
   <p id="status" role="status"></p>
   <div class="card"><div class="ch"><h2>Vitamins &amp; minerals</h2><button class="link" data-go="nutrients">See all</button></div><div id="nutMini"></div></div>
   <div class="card" id="recWrap" hidden><div class="ch"><h2>Quick add</h2></div><div class="recents" id="recents"></div></div>
@@ -146,7 +157,8 @@ h1.tt{font-size:30px;font-weight:800;padding:calc(18px + env(safe-area-inset-top
 
 <section class="tab" id="tab-nutrients" hidden>
   <h1 class="tt">Nutrients</h1>
-  <p class="note" id="nutNote"></p>
+  <div class="card pace" id="weekCard" hidden></div>
+  <p class="note" id="nutNote" style="margin-top:14px"></p>
   <div id="nuts"></div>
   <h2 class="sec">Last 7 days</h2><div id="week"></div><p class="note" id="avg"></p>
 </section>
@@ -322,6 +334,7 @@ const cleanM=m=>{if(!m||typeof m!=='object')return null;const o={};for(const k o
 
 /* ---------- render ---------- */
 function renderHero(){
+  try{renderPace()}catch(e){}
   const t=tot(day.entries),today=ymd(new Date()),isT=cur===today;
   const dl=parse(cur).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
   $('#dsub').textContent=isT?'Today · '+dl:dl;
@@ -360,7 +373,88 @@ function renderRecents(){
   $('#recents').innerHTML=recents.map((r,i)=>`<button class="chip" data-i="${i}"><b>+</b>${esc(r.name)} · ${fmt(r.cal)}</button>`).join('');
 }
 function renderGoals(){$('#gcal').value=r0(goals.cal);$('#gp').value=r0(goals.p);$('#gc').value=r0(goals.c);$('#gf').value=r0(goals.f)}
+
+/* ---------- pace reminders ---------- */
+const COL={red:'var(--warn)',amber:'var(--c)',green:'var(--ok)'};
+const FIX={p:['Chicken breast 5 oz · 43 g','Greek yogurt · 17 g','Tuna, 1 can · 30 g','Whey scoop · 24 g'],
+ fiber:['Black beans ½ cup · 7.5 g','Raspberries 1 cup · 8 g','Oats ½ cup · 4 g'],
+ iron:['Lentils 1 cup · 6.6 mg','Spinach, cooked 1 cup · 6.4 mg','Lean beef 4 oz · 3 mg'],
+ calcium:['Milk 1 cup · 300 mg','Cheddar 1 oz · 200 mg','Greek yogurt · 190 mg'],
+ vitD:['Salmon 4 oz · 14 µg','Fortified milk 1 cup · 3 µg','Egg · 1 µg'],
+ b12:['Salmon 4 oz · 3–5 µg','Lean beef 3 oz · 2.4 µg','Greek yogurt · 0.8 µg'],
+ potassium:['Baked potato · 900 mg','Banana · 420 mg','Black beans ½ cup · 300 mg'],
+ magnesium:['Spinach, cooked 1 cup · 157 mg','Almonds 1 oz · 77 mg','Black beans ½ cup · 60 mg'],
+ zinc:['Lean beef 3 oz · 5 mg','Pumpkin seeds 1 oz · 2 mg','Chickpeas 1 cup · 2.5 mg'],
+ vitA:['Sweet potato · 1,100 µg','Carrots ½ cup · 460 µg','Spinach, cooked 1 cup · 940 µg'],
+ vitC:['Bell pepper ½ cup · 95 mg','Strawberries 1 cup · 89 mg','Orange · 70 mg'],
+ folate:['Lentils 1 cup · 360 µg','Spinach, cooked 1 cup · 260 µg','Avocado ½ · 80 µg']};
+const alertHTML=(lvl,title,text,fix)=>`<div class="al"><i class="dot" style="background:${COL[lvl]}"></i><div><b>${esc(title)}</b>${text?`<p>${esc(text)}</p>`:''}${fix?`<div class="tags">${fix.slice(0,3).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}</div></div>`;
+function dayFrac(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;return Math.max(0,Math.min(1,(h-7)/14))}
+function renderPace(){
+  const box=$('#pace'),line=$('#paceLine'),isT=cur===ymd(new Date()),t=tot(day.entries);
+  const fr=isT?dayFrac():1,n=day.entries.length;
+  const tm=new Date().toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  line.textContent=isT&&fr>0&&fr<1?`On pace by ${tm}: about ${fmt(goals.cal*fr)} kcal`:'';
+  if(!n||(isT&&fr<0.15)){box.hidden=true;return}
+  const out=[],ok=[],T=targets(),sum={};
+  for(const e of day.entries)if(hasM(e))for(const k of NK)if(e.m[k]!=null)sum[k]=(sum[k]||0)+e.m[k]*(e.qty||1);
+  // calories
+  if(t.cal>goals.cal)out.push(['red','Over your calorie goal',`${fmt(t.cal)} of ${fmt(goals.cal)} kcal, ${fmt(t.cal-goals.cal)} over.`]);
+  else if(isT&&fr<1&&t.cal>goals.cal*fr*1.25+150)out.push(['amber','Ahead of pace on calories',`${fmt(t.cal)} eaten; on pace would be about ${fmt(goals.cal*fr)}. A lighter dinner keeps you on target.`]);
+  else if(fr>=0.5&&t.cal<goals.cal*fr-goals.cal*0.25)out.push(['amber','Calories behind pace',`${fmt(t.cal)} of ${fmt(goals.cal)}. ${fr<1?'Make sure you get a real meal in.':'You finished well under your goal.'}`]);
+  else ok.push('calories');
+  // protein
+  const pNeed=goals.p*fr;
+  if(goals.p&&fr>=0.25&&t.p<pNeed*0.75)out.push(['amber',fr<1?'Protein is behind pace':'Protein came up short',fr<1?`${r0(t.p)} of ${r0(goals.p)} g. You'd normally be near ${r0(pNeed)} g by now, so aim for about ${r0(pNeed-t.p)} g more before dinner.`:`${r0(t.p)} of ${r0(goals.p)} g, ${r0(goals.p-t.p)} g short.`,FIX.p]);
+  else ok.push('protein');
+  // carbs & fat
+  for(const[k,l]of[['c','carbs'],['f','fat']]){
+    if(!goals[k])continue;
+    if(t[k]>goals[k]*1.05)out.push(['amber',`Over your ${l} goal`,`${r0(t[k])} of ${r0(goals[k])} g.`]);
+    else if(isT&&fr<1&&t[k]>goals[k]*fr*1.4+15)out.push(['amber',`Ahead of pace on ${l}`,`${r0(t[k])} of ${r0(goals[k])} g so far.`]);
+    else ok.push(l);
+  }
+  // limits
+  for(const k of['sodium','satfat']){const v=sum[k]||0,lim=T[k].t,[,l,u]=NUT.find(x=>x[0]===k);if(!lim)continue;
+    if(v>lim)out.push(['red',`${l} is over the limit`,`${fmt(v)} of ${fmt(lim)} ${u}.`]);
+    else if(isT&&fr<1&&v>=lim*0.85)out.push(['red',`${l} is close to the limit`,`${fmt(v)} of ${fmt(lim)} ${u} already. Go easy the rest of the day.`]);}
+  const okTxt=ok.length?ok.join(', ').replace(/, ([^,]*)$/,' and $1'):'';
+  box.innerHTML=`<div class="ch"><h2>${isT?'Pace check':'Day review'}</h2><small class="dsub">${isT?'updated '+esc(tm):''}</small></div>`+
+    out.map(a=>alertHTML(...a)).join('')+(okTxt?alertHTML('green',okTxt[0].toUpperCase()+okTxt.slice(1)+(ok.length>1?' are':' is')+' on track',out.length?'':'Nice. Keep it up.'):'');
+  box.hidden=false;
+}
+function renderWeekCheck(){
+  const box=$('#weekCard'),T=targets(),end=parse(ymd(new Date())),days=[];
+  for(let i=6;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);const k=ymd(d),v=k===cur?day:load('day-'+k);if(v&&v.entries&&v.entries.length)days.push(v.entries)}
+  if(days.length<2){box.innerHTML='<div class="ch"><h2>This week</h2></div><p class="note">Log at least two days to see weekly averages and what to work on.</p>';box.hidden=false;return}
+  const avg={p:0},cnt={},sums={},over={sodium:0,satfat:0};
+  for(const es of days){
+    avg.p+=tot(es).p/days.length;
+    const s={};
+    for(const e of es)if(hasM(e))for(const k of NK)if(e.m[k]!=null)s[k]=(s[k]||0)+e.m[k]*(e.qty||1);
+    for(const k in s){sums[k]=(sums[k]||0)+s[k];cnt[k]=(cnt[k]||0)+1}
+    for(const k of['sodium','satfat'])if(s[k]!=null&&s[k]>T[k].t)over[k]++;
+  }
+  const rows=[],fixes=[];
+  const add=(k,l,u,v,t,lim)=>{const pct=t?v/t*100:0;
+    const lvl=lim?(pct>100?'red':'green'):(pct>=90?'green':pct>=70?'amber':pct>=40?'amber':'red');
+    const nv=x=>x>=100?fmt(x):r1(x);rows.push(`<div class="wk"><div class="ch"><span>${l}</span><span style="color:${COL[lvl]}">${nv(v)} / ${nv(t)} ${u} · ${lim?(pct>100?'over':'ok'):pct>=100?'on target':r0(pct)+'%'}</span></div><div class="bar2"><i style="width:${Math.min(100,pct)}%;background:${COL[lvl]}"></i></div></div>`);
+    if(!lim&&pct<70)fixes.push([pct,lvl,k,l,r0(pct)]);};
+  if(goals.p)add('p','Protein','g',avg.p,goals.p,0);
+  const micDays=Math.max(0,...Object.values(cnt));
+  for(const[k,l,u]of NUT){if(['sugar','chol'].includes(k)||(cnt[k]||0)<2)continue;const lim=T[k].lim;if(k==='satfat'||k==='sodium'||!lim)add(k,l,u,sums[k]/cnt[k],T[k].t,lim)}
+  fixes.sort((a,b)=>a[0]-b[0]);
+  const fx=fixes.slice(0,3).map(([,lvl,k,l,pct])=>alertHTML(lvl==='red'?'red':'amber',`${l} is ${pct<40?'very low':'running short'} (${pct}%)`,k==='p'?'Add a protein-heavy food to two meals a day.':'Foods that would help:',FIX[k]));
+  for(const k of['sodium','satfat'])if(over[k]>=3){const[,l]=NUT.find(x=>x[0]===k);fx.push(alertHTML('red',`${l} over the limit ${over[k]} of ${cnt[k]} days`,k==='sodium'?'Deli meat, sauces, chips and restaurant food are the usual sources.':'Fatty meat, butter, cheese and fried food are the usual sources.'))}
+  const wd=new Date().getDay(),left=wd===0?0:7-wd;
+  box.innerHTML=`<div class="ch"><h2>This week so far</h2><small class="dsub">last 7 days · ${days.length} logged</small></div><p class="note">Daily average compared with your target.${micDays<days.length?` Vitamins and minerals are from the ${micDays} day${micDays===1?'':'s'} with that data.`:''} Nutrients your foods had no data for are left out.</p>`+rows.join('')+
+    (fx.length?`<h2 style="font-size:18px;margin-top:6px">What to work on${left?` before Sunday (${left} day${left>1?'s':''})`:' this week'}</h2>`+fx.join(''):alertHTML('green','Everything is on track this week','Nothing below 70% or over the limit.'))+
+    '<p class="note" style="font-size:12px">Food amounts are approximate.</p>';
+  box.hidden=false;
+}
+setInterval(()=>{if(!document.hidden&&cur===ymd(new Date()))renderPace()},5*60*1000);
 function loadWeek(){
+  try{renderWeekCheck()}catch(e){}
   const end=parse(cur),days=[];
   for(let i=6;i>=0;i--){const d=new Date(end);d.setDate(d.getDate()-i);days.push(ymd(d))}
   const rows=days.map(k=>{const v=k===cur?day:load('day-'+k);return{k,cal:tot((v&&v.entries)||[]).cal}});
